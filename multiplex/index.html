@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Apex Multiplex — one dumb shell, many windows · TinyRadar</title>
+    <meta
+      name="description"
+      content="The Apex Multiplex Viewer and its ingest scenarios: the Pocket Watch, the CB Plate, the Watchdog Window, the Community Ring, Weather Tokens and the Burst Porch — in plain words, with the honest layer stated."
+    />
+    <style>
+      :root {
+        --bg: #000;
+        --card: rgba(13, 21, 18, 0.72);
+        --line: rgba(87, 255, 112, 0.3);
+        --signal: #57ff70;
+        --warn: #ffb340;
+        --text: #e8f0ea;
+        --dim: #93a89b;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          ui-sans-system,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        line-height: 1.55;
+      }
+      .wrap {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 20px 16px 56px;
+      }
+      a {
+        color: var(--signal);
+      }
+      .back {
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-decoration: none;
+      }
+      .kicker {
+        margin: 28px 0 0;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.28em;
+        color: var(--signal);
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 8px 0 10px;
+        font-size: clamp(30px, 6vw, 44px);
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+      }
+      .lede {
+        color: var(--dim);
+        font-size: 16px;
+        max-width: 62ch;
+        margin: 0;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 20px;
+        margin: 18px 0;
+        backdrop-filter: blur(8px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 179, 64, 0.25),
+          0 10px 26px -16px rgba(87, 255, 112, 0.4);
+      }
+      .card h2 {
+        margin: 0 0 8px;
+        font-size: 22px;
+        line-height: 1.25;
+      }
+      .card p {
+        margin: 0 0 10px;
+        color: var(--dim);
+        font-size: 15px;
+      }
+      .card p:last-child {
+        margin-bottom: 0;
+      }
+      .chip {
+        display: inline-block;
+        border: 1px solid var(--line);
+        background: rgba(87, 255, 112, 0.1);
+        color: var(--signal);
+        border-radius: 4px;
+        padding: 2px 8px;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      .state {
+        border-top: 1px solid rgba(147, 168, 155, 0.25);
+        padding-top: 10px;
+        font-size: 13.5px;
+      }
+      .state b {
+        color: var(--warn);
+        letter-spacing: 0.06em;
+      }
+      .btn {
+        display: inline-block;
+        border: 1px solid rgba(87, 255, 112, 0.5);
+        color: var(--signal);
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        margin-top: 6px;
+      }
+      .btn:hover {
+        background: rgba(87, 255, 112, 0.1);
+      }
+      .price {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .price small {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        color: var(--dim);
+        text-transform: uppercase;
+        font-weight: 400;
+      }
+      footer {
+        margin-top: 34px;
+        color: var(--dim);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <a class="back" href="/">← Back to the shelf at tinyradr.com</a>
+
+      <p class="kicker">Apex Multiplex · Ingest</p>
+      <h1>One dumb shell, many windows.</h1>
+      <p class="lede">
+        The Apex Multiplex Viewer is a shell that paints windows. It carries no smarts of its own:
+        a licence token decides what each window may show, and any surface the house builds — a
+        watch face, the CB deck, a live feed, a neighbour's shared surface — can ride as a window.
+        These are the scenarios it runs, in plain words.
+      </p>
+
+      <div class="card">
+        <span class="chip">Android app (APK) · vc1 / 1.0</span>
+        <h2>Apex Multiplex Viewer</h2>
+        <p>One dumb shell, many windows: the Multiplex viewer for Apex surfaces.</p>
+        <p class="price"><small>Price · once</small>Not set yet</p>
+        <a
+          class="btn"
+          href="https://apex74-create.github.io/apex-library/apex-library/apps/apex-multiplex-viewer.apk"
+          >Download the viewer</a
+        >
+      </div>
+
+      <div class="card" id="pocket">
+        <span class="chip">Scenario</span>
+        <h2>The Pocket Watch</h2>
+        <p>
+          The pocket watch rides in the POCKET: the watch face seats inside a window about 44% of
+          the screen wide, over whatever app is in front of you. Time and signal stay on your glass
+          while the app underneath keeps working.
+        </p>
+        <p>
+          On idle the window can rest as the Apex tach, any depot face, the Apex brand, the
+          scanner, or the burst porch.
+        </p>
+      </div>
+
+      <div class="card" id="cb-plate">
+        <span class="chip">Scenario</span>
+        <h2>The CB Plate</h2>
+        <p>
+          A slide seats into Encrypted CB as a PLATE: instead of switching apps, the comms deck
+          becomes one window in the shell, and other surfaces slide in beside it the same way. The
+          plate carries the deck's own state; the shell just holds the glass.
+        </p>
+      </div>
+
+      <div class="card" id="watchdog">
+        <span class="chip">Scenario</span>
+        <h2>The Watchdog Window</h2>
+        <p>
+          The watchdog window ingests the live feed from the I Saw a UAP station — the sky watch —
+          and paints it as a window you can keep beside your work.
+        </p>
+        <p class="state">
+          <b>Honest state:</b> the window shows what the feed gives it — fresh frames, STALE with
+          its age, or NO FEED. It never invents a picture.
+        </p>
+      </div>
+
+      <div class="card" id="community-ring">
+        <span class="chip">Scenario · community ingest</span>
+        <h2>The Community Ring</h2>
+        <p>
+          The community ingest: a neighbour's shared surface becomes a window on your glass.
+          Windows arrange in a ring — about two on a decent handset, six to eight on a tablet —
+          with the centre left readable.
+        </p>
+        <p>
+          Each window stays dumb. The token it carries decides what it may show, and a surface
+          joins the ring as a shared surface — what its owner shares is what the window paints.
+        </p>
+      </div>
+
+      <div class="card" id="weather-tokens">
+        <span class="chip">Scenario</span>
+        <h2>Weather Tokens</h2>
+        <p>
+          Weather tokens arrive on a constant ingest and the window paints the weather
+          iconography — the forecast as a living plate, refreshed on the poll, and honest about
+          its age when the feed is quiet.
+        </p>
+      </div>
+
+      <div class="card" id="burst-porch">
+        <span class="chip">Scenario · CH 19.1</span>
+        <h2>The Burst Porch</h2>
+        <p>
+          An 8-second burst call raises in the window: the sender is named and the PTT paddle is
+          right there — walkie-talkie traffic with no session to join.
+        </p>
+        <p class="state">
+          <b>Honest state: PORCH — NO PIPE.</b> The end-to-end CB pipe is not proven operational
+          today, so the porch fakes nothing: captures are held in the outbox, marked NOT SENT,
+          until a pipe carries them.
+        </p>
+      </div>
+
+      <div class="card" id="faces-scanner">
+        <span class="chip">Scenario</span>
+        <h2>Faces, Scanner &amp; the Tach</h2>
+        <p>
+          Any depot face, the five-lane scanner and the Apex tach are windows the shell can host.
+          The face paints only what a feed gives it.
+        </p>
+        <p class="state">
+          <b>Honest state:</b> the tach window reads the house telemetry feed when a pipe carries
+          it. On a handset today that feed reads NO FEED until a public pipe carries the file —
+          and the window says so.
+        </p>
+      </div>
+
+      <div class="card" id="honest-layer">
+        <span class="chip">The honest layer</span>
+        <h2>How it works today, in plain words</h2>
+        <p>
+          The shell polls its surfaces over plain HTTPS every 15 seconds. It is not WebSockets and
+          it is not a true multiplex transport, and this page does not call it one.
+        </p>
+        <p>
+          A licence token decides what a window may show: hold the licence and the routine is
+          callable — licence present = routine callable, no setup. Two editions ride the same
+          shell: consumer zero-config, and operator/diagnostic.
+        </p>
+      </div>
+
+      <footer>
+        Apex Air Solutions · The Multiplex shelf lives on
+        <a href="/">tinyradr.com</a> under “Ingest · the Multiplex”.
+      </footer>
+    </div>
+  </body>
+</html>
