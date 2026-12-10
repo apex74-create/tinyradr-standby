@@ -1,0 +1,3352 @@
+{
+  "kind": "pattern-overlay",
+  "version": 1,
+  "generated": "2026-12-10",
+  "ground": {
+    "lat": 44.981,
+    "lon": -84.496,
+    "label": "Johannesburg, Michigan"
+  },
+  "anchor_iso": "2026-12-10",
+  "pattern": {
+    "name": "Warm, wet December on a very strong El Nino",
+    "enso": "NOAA Climate Prediction Center, ENSO Diagnostic Discussion issued 10 December 2026: El Nino Advisory. Nino-3.4 was +2.3C in November; a strong-to-very strong El Nino is likely through January-March 2027 (greater than 81% chance), then weakening through spring.",
+    "ground_signature": "December 10, 2026 on this ground: rain at 36F, no freeze all day, air saturated - a warm, wet December day.",
+    "rule": "Past years were matched two ways: the ocean was in the same strong class (peak ONI at or above +2.0, peaking in December), and December on this ground carried the same warm, wet signature (rain of at least 0.08 in, low at or above 33F, high at or above 42F)."
+  },
+  "analog_years": [
+    {
+      "year": 2015,
+      "oni_peak": 2.6,
+      "signature_days": ["2015-12-13", "2015-12-14"]
+    },
+    {
+      "year": 2023,
+      "oni_peak": 2.0,
+      "signature_days": ["2023-12-09", "2023-12-16"]
+    }
+  ],
+  "checked_and_not_used": [
+    {
+      "year": 1997,
+      "oni_peak": 2.4,
+      "reason": "Ocean matched, but December 1997 on this ground had no warm, wet signature day."
+    },
+    {
+      "year": 2006,
+      "oni_peak": 0.9,
+      "reason": "Signature day present (Dec 12), but the ocean event was weak - a different class from this year."
+    },
+    {
+      "year": 2014,
+      "oni_peak": 0.7,
+      "reason": "Signature day present (Dec 15), but the ocean event was weak - a different class from this year."
+    }
+  ],
+  "periods": [
+    {
+      "label": "Rest of December",
+      "anomaly_f": 9.8
+    },
+    {
+      "label": "January",
+      "anomaly_f": 4.6
+    },
+    {
+      "label": "February",
+      "anomaly_f": 8.1
+    },
+    {
+      "label": "March",
+      "anomaly_f": 6.1
+    }
+  ],
+  "days": [
+    {
+      "iso": "2026-12-10",
+      "offset": 0,
+      "mean_f": 36.9,
+      "band_low_f": 30.0,
+      "band_high_f": 43.7,
+      "high_f": 42.2,
+      "low_f": 31.6
+    },
+    {
+      "iso": "2026-12-11",
+      "offset": 1,
+      "mean_f": 32.8,
+      "band_low_f": 27.1,
+      "band_high_f": 38.6,
+      "high_f": 35.2,
+      "low_f": 30.4
+    },
+    {
+      "iso": "2026-12-12",
+      "offset": 2,
+      "mean_f": 32.7,
+      "band_low_f": 29.3,
+      "band_high_f": 36.1,
+      "high_f": 36.7,
+      "low_f": 28.8
+    },
+    {
+      "iso": "2026-12-13",
+      "offset": 3,
+      "mean_f": 36.7,
+      "band_low_f": 27.2,
+      "band_high_f": 46.2,
+      "high_f": 42.9,
+      "low_f": 30.6
+    },
+    {
+      "iso": "2026-12-14",
+      "offset": 4,
+      "mean_f": 41.0,
+      "band_low_f": 33.4,
+      "band_high_f": 48.6,
+      "high_f": 48.3,
+      "low_f": 33.7
+    },
+    {
+      "iso": "2026-12-15",
+      "offset": 5,
+      "mean_f": 38.6,
+      "band_low_f": 37.3,
+      "band_high_f": 39.9,
+      "high_f": 44.2,
+      "low_f": 33.0
+    },
+    {
+      "iso": "2026-12-16",
+      "offset": 6,
+      "mean_f": 37.7,
+      "band_low_f": 37.0,
+      "band_high_f": 38.5,
+      "high_f": 42.4,
+      "low_f": 33.1
+    },
+    {
+      "iso": "2026-12-17",
+      "offset": 7,
+      "mean_f": 36.0,
+      "band_low_f": 32.6,
+      "band_high_f": 39.4,
+      "high_f": 40.5,
+      "low_f": 31.5
+    },
+    {
+      "iso": "2026-12-18",
+      "offset": 8,
+      "mean_f": 26.5,
+      "band_low_f": 24.7,
+      "band_high_f": 28.3,
+      "high_f": 31.5,
+      "low_f": 21.6
+    },
+    {
+      "iso": "2026-12-19",
+      "offset": 9,
+      "mean_f": 23.0,
+      "band_low_f": 22.3,
+      "band_high_f": 23.7,
+      "high_f": 26.6,
+      "low_f": 19.4
+    },
+    {
+      "iso": "2026-12-20",
+      "offset": 10,
+      "mean_f": 30.3,
+      "band_low_f": 29.8,
+      "band_high_f": 30.9,
+      "high_f": 36.9,
+      "low_f": 23.8
+    },
+    {
+      "iso": "2026-12-21",
+      "offset": 11,
+      "mean_f": 33.2,
+      "band_low_f": 30.9,
+      "band_high_f": 35.5,
+      "high_f": 36.4,
+      "low_f": 30.0
+    },
+    {
+      "iso": "2026-12-22",
+      "offset": 12,
+      "mean_f": 33.9,
+      "band_low_f": 32.7,
+      "band_high_f": 35.1,
+      "high_f": 37.7,
+      "low_f": 30.1
+    },
+    {
+      "iso": "2026-12-23",
+      "offset": 13,
+      "mean_f": 40.6,
+      "band_low_f": 35.6,
+      "band_high_f": 45.6,
+      "high_f": 47.1,
+      "low_f": 34.1
+    },
+    {
+      "iso": "2026-12-24",
+      "offset": 14,
+      "mean_f": 40.2,
+      "band_low_f": 37.9,
+      "band_high_f": 42.6,
+      "high_f": 47.9,
+      "low_f": 32.5
+    },
+    {
+      "iso": "2026-12-25",
+      "offset": 15,
+      "mean_f": 37.9,
+      "band_low_f": 31.3,
+      "band_high_f": 44.6,
+      "high_f": 42.6,
+      "low_f": 33.3
+    },
+    {
+      "iso": "2026-12-26",
+      "offset": 16,
+      "mean_f": 36.8,
+      "band_low_f": 28.6,
+      "band_high_f": 45.0,
+      "high_f": 40.5,
+      "low_f": 33.1
+    },
+    {
+      "iso": "2026-12-27",
+      "offset": 17,
+      "mean_f": 33.3,
+      "band_low_f": 26.8,
+      "band_high_f": 39.7,
+      "high_f": 37.3,
+      "low_f": 29.2
+    },
+    {
+      "iso": "2026-12-28",
+      "offset": 18,
+      "mean_f": 28.4,
+      "band_low_f": 21.0,
+      "band_high_f": 35.9,
+      "high_f": 30.9,
+      "low_f": 26.0
+    },
+    {
+      "iso": "2026-12-29",
+      "offset": 19,
+      "mean_f": 28.7,
+      "band_low_f": 26.3,
+      "band_high_f": 31.1,
+      "high_f": 33.1,
+      "low_f": 24.4
+    },
+    {
+      "iso": "2026-12-30",
+      "offset": 20,
+      "mean_f": 25.5,
+      "band_low_f": 22.7,
+      "band_high_f": 28.2,
+      "high_f": 31.1,
+      "low_f": 19.9
+    },
+    {
+      "iso": "2026-12-31",
+      "offset": 21,
+      "mean_f": 25.9,
+      "band_low_f": 25.1,
+      "band_high_f": 26.8,
+      "high_f": 29.5,
+      "low_f": 22.4
+    },
+    {
+      "iso": "2027-01-01",
+      "offset": 22,
+      "mean_f": 22.2,
+      "band_low_f": 21.5,
+      "band_high_f": 23.0,
+      "high_f": 25.7,
+      "low_f": 18.8
+    },
+    {
+      "iso": "2027-01-02",
+      "offset": 23,
+      "mean_f": 28.0,
+      "band_low_f": 27.5,
+      "band_high_f": 28.4,
+      "high_f": 32.5,
+      "low_f": 23.4
+    },
+    {
+      "iso": "2027-01-03",
+      "offset": 24,
+      "mean_f": 22.9,
+      "band_low_f": 19.9,
+      "band_high_f": 26.0,
+      "high_f": 29.9,
+      "low_f": 15.9
+    },
+    {
+      "iso": "2027-01-04",
+      "offset": 25,
+      "mean_f": 13.1,
+      "band_low_f": 3.8,
+      "band_high_f": 22.4,
+      "high_f": 19.5,
+      "low_f": 6.7
+    },
+    {
+      "iso": "2027-01-05",
+      "offset": 26,
+      "mean_f": 17.8,
+      "band_low_f": 9.6,
+      "band_high_f": 26.0,
+      "high_f": 27.4,
+      "low_f": 8.2
+    },
+    {
+      "iso": "2027-01-06",
+      "offset": 27,
+      "mean_f": 27.6,
+      "band_low_f": 27.2,
+      "band_high_f": 27.9,
+      "high_f": 32.1,
+      "low_f": 23.1
+    },
+    {
+      "iso": "2027-01-07",
+      "offset": 28,
+      "mean_f": 29.6,
+      "band_low_f": 28.7,
+      "band_high_f": 30.6,
+      "high_f": 35.6,
+      "low_f": 23.6
+    },
+    {
+      "iso": "2027-01-08",
+      "offset": 29,
+      "mean_f": 31.8,
+      "band_low_f": 30.1,
+      "band_high_f": 33.5,
+      "high_f": 35.1,
+      "low_f": 28.6
+    },
+    {
+      "iso": "2027-01-09",
+      "offset": 30,
+      "mean_f": 29.1,
+      "band_low_f": 28.7,
+      "band_high_f": 29.5,
+      "high_f": 33.3,
+      "low_f": 24.9
+    },
+    {
+      "iso": "2027-01-10",
+      "offset": 31,
+      "mean_f": 20.3,
+      "band_low_f": 17.0,
+      "band_high_f": 23.5,
+      "high_f": 24.9,
+      "low_f": 15.6
+    },
+    {
+      "iso": "2027-01-11",
+      "offset": 32,
+      "mean_f": 15.7,
+      "band_low_f": 10.5,
+      "band_high_f": 20.9,
+      "high_f": 21.6,
+      "low_f": 9.8
+    },
+    {
+      "iso": "2027-01-12",
+      "offset": 33,
+      "mean_f": 16.2,
+      "band_low_f": 12.2,
+      "band_high_f": 20.3,
+      "high_f": 23.5,
+      "low_f": 9.0
+    },
+    {
+      "iso": "2027-01-13",
+      "offset": 34,
+      "mean_f": 13.8,
+      "band_low_f": 10.8,
+      "band_high_f": 16.9,
+      "high_f": 18.2,
+      "low_f": 9.4
+    },
+    {
+      "iso": "2027-01-14",
+      "offset": 35,
+      "mean_f": 13.8,
+      "band_low_f": 12.3,
+      "band_high_f": 15.3,
+      "high_f": 19.1,
+      "low_f": 8.4
+    },
+    {
+      "iso": "2027-01-15",
+      "offset": 36,
+      "mean_f": 17.7,
+      "band_low_f": 7.6,
+      "band_high_f": 27.9,
+      "high_f": 22.6,
+      "low_f": 12.9
+    },
+    {
+      "iso": "2027-01-16",
+      "offset": 37,
+      "mean_f": 11.1,
+      "band_low_f": 4.3,
+      "band_high_f": 18.0,
+      "high_f": 14.7,
+      "low_f": 7.5
+    },
+    {
+      "iso": "2027-01-17",
+      "offset": 38,
+      "mean_f": 8.6,
+      "band_low_f": 7.2,
+      "band_high_f": 10.0,
+      "high_f": 13.0,
+      "low_f": 4.3
+    },
+    {
+      "iso": "2027-01-18",
+      "offset": 39,
+      "mean_f": 9.7,
+      "band_low_f": 8.4,
+      "band_high_f": 10.9,
+      "high_f": 14.8,
+      "low_f": 4.6
+    },
+    {
+      "iso": "2027-01-19",
+      "offset": 40,
+      "mean_f": 4.3,
+      "band_low_f": 2.8,
+      "band_high_f": 5.7,
+      "high_f": 13.5,
+      "low_f": -4.9
+    },
+    {
+      "iso": "2027-01-20",
+      "offset": 41,
+      "mean_f": 12.6,
+      "band_low_f": 9.9,
+      "band_high_f": 15.3,
+      "high_f": 18.0,
+      "low_f": 7.2
+    },
+    {
+      "iso": "2027-01-21",
+      "offset": 42,
+      "mean_f": 17.6,
+      "band_low_f": 16.9,
+      "band_high_f": 18.4,
+      "high_f": 23.1,
+      "low_f": 12.2
+    },
+    {
+      "iso": "2027-01-22",
+      "offset": 43,
+      "mean_f": 20.6,
+      "band_low_f": 19.6,
+      "band_high_f": 21.6,
+      "high_f": 28.4,
+      "low_f": 12.7
+    },
+    {
+      "iso": "2027-01-23",
+      "offset": 44,
+      "mean_f": 23.9,
+      "band_low_f": 19.8,
+      "band_high_f": 28.0,
+      "high_f": 28.0,
+      "low_f": 19.9
+    },
+    {
+      "iso": "2027-01-24",
+      "offset": 45,
+      "mean_f": 27.5,
+      "band_low_f": 22.3,
+      "band_high_f": 32.7,
+      "high_f": 31.6,
+      "low_f": 23.5
+    },
+    {
+      "iso": "2027-01-25",
+      "offset": 46,
+      "mean_f": 30.8,
+      "band_low_f": 27.1,
+      "band_high_f": 34.4,
+      "high_f": 36.0,
+      "low_f": 25.6
+    },
+    {
+      "iso": "2027-01-26",
+      "offset": 47,
+      "mean_f": 30.4,
+      "band_low_f": 25.9,
+      "band_high_f": 35.0,
+      "high_f": 34.8,
+      "low_f": 26.1
+    },
+    {
+      "iso": "2027-01-27",
+      "offset": 48,
+      "mean_f": 25.8,
+      "band_low_f": 21.2,
+      "band_high_f": 30.4,
+      "high_f": 32.4,
+      "low_f": 19.2
+    },
+    {
+      "iso": "2027-01-28",
+      "offset": 49,
+      "mean_f": 26.9,
+      "band_low_f": 22.9,
+      "band_high_f": 30.8,
+      "high_f": 32.6,
+      "low_f": 21.1
+    },
+    {
+      "iso": "2027-01-29",
+      "offset": 50,
+      "mean_f": 21.5,
+      "band_low_f": 11.8,
+      "band_high_f": 31.2,
+      "high_f": 28.8,
+      "low_f": 14.1
+    },
+    {
+      "iso": "2027-01-30",
+      "offset": 51,
+      "mean_f": 30.7,
+      "band_low_f": 28.9,
+      "band_high_f": 32.5,
+      "high_f": 36.5,
+      "low_f": 24.8
+    },
+    {
+      "iso": "2027-01-31",
+      "offset": 52,
+      "mean_f": 34.8,
+      "band_low_f": 34.4,
+      "band_high_f": 35.2,
+      "high_f": 39.6,
+      "low_f": 30.1
+    },
+    {
+      "iso": "2027-02-01",
+      "offset": 53,
+      "mean_f": 28.2,
+      "band_low_f": 25.4,
+      "band_high_f": 30.9,
+      "high_f": 36.0,
+      "low_f": 20.4
+    },
+    {
+      "iso": "2027-02-02",
+      "offset": 54,
+      "mean_f": 22.6,
+      "band_low_f": 19.7,
+      "band_high_f": 25.4,
+      "high_f": 30.5,
+      "low_f": 14.6
+    },
+    {
+      "iso": "2027-02-03",
+      "offset": 55,
+      "mean_f": 30.2,
+      "band_low_f": 29.8,
+      "band_high_f": 30.5,
+      "high_f": 39.9,
+      "low_f": 20.4
+    },
+    {
+      "iso": "2027-02-04",
+      "offset": 56,
+      "mean_f": 24.9,
+      "band_low_f": 19.4,
+      "band_high_f": 30.4,
+      "high_f": 33.5,
+      "low_f": 16.2
+    },
+    {
+      "iso": "2027-02-05",
+      "offset": 57,
+      "mean_f": 25.0,
+      "band_low_f": 19.0,
+      "band_high_f": 31.0,
+      "high_f": 32.6,
+      "low_f": 17.4
+    },
+    {
+      "iso": "2027-02-06",
+      "offset": 58,
+      "mean_f": 28.5,
+      "band_low_f": 22.6,
+      "band_high_f": 34.4,
+      "high_f": 36.0,
+      "low_f": 21.0
+    },
+    {
+      "iso": "2027-02-07",
+      "offset": 59,
+      "mean_f": 35.8,
+      "band_low_f": 32.9,
+      "band_high_f": 38.8,
+      "high_f": 44.4,
+      "low_f": 27.2
+    },
+    {
+      "iso": "2027-02-08",
+      "offset": 60,
+      "mean_f": 36.9,
+      "band_low_f": 30.3,
+      "band_high_f": 43.4,
+      "high_f": 44.9,
+      "low_f": 28.9
+    },
+    {
+      "iso": "2027-02-09",
+      "offset": 61,
+      "mean_f": 29.7,
+      "band_low_f": 19.8,
+      "band_high_f": 39.6,
+      "high_f": 36.2,
+      "low_f": 23.2
+    },
+    {
+      "iso": "2027-02-10",
+      "offset": 62,
+      "mean_f": 18.8,
+      "band_low_f": 7.5,
+      "band_high_f": 30.0,
+      "high_f": 23.4,
+      "low_f": 14.2
+    },
+    {
+      "iso": "2027-02-11",
+      "offset": 63,
+      "mean_f": 15.4,
+      "band_low_f": 4.3,
+      "band_high_f": 26.5,
+      "high_f": 22.8,
+      "low_f": 8.0
+    },
+    {
+      "iso": "2027-02-12",
+      "offset": 64,
+      "mean_f": 17.8,
+      "band_low_f": 4.6,
+      "band_high_f": 31.0,
+      "high_f": 26.9,
+      "low_f": 8.8
+    },
+    {
+      "iso": "2027-02-13",
+      "offset": 65,
+      "mean_f": 9.9,
+      "band_low_f": -5.1,
+      "band_high_f": 24.9,
+      "high_f": 18.6,
+      "low_f": 1.2
+    },
+    {
+      "iso": "2027-02-14",
+      "offset": 66,
+      "mean_f": 13.9,
+      "band_low_f": 2.2,
+      "band_high_f": 25.6,
+      "high_f": 25.0,
+      "low_f": 2.8
+    },
+    {
+      "iso": "2027-02-15",
+      "offset": 67,
+      "mean_f": 19.8,
+      "band_low_f": 13.5,
+      "band_high_f": 26.1,
+      "high_f": 26.9,
+      "low_f": 12.7
+    },
+    {
+      "iso": "2027-02-16",
+      "offset": 68,
+      "mean_f": 20.1,
+      "band_low_f": 18.1,
+      "band_high_f": 22.1,
+      "high_f": 25.4,
+      "low_f": 14.8
+    },
+    {
+      "iso": "2027-02-17",
+      "offset": 69,
+      "mean_f": 14.7,
+      "band_low_f": 13.3,
+      "band_high_f": 16.1,
+      "high_f": 24.6,
+      "low_f": 4.7
+    },
+    {
+      "iso": "2027-02-18",
+      "offset": 70,
+      "mean_f": 17.1,
+      "band_low_f": 12.9,
+      "band_high_f": 21.3,
+      "high_f": 28.0,
+      "low_f": 6.2
+    },
+    {
+      "iso": "2027-02-19",
+      "offset": 71,
+      "mean_f": 29.2,
+      "band_low_f": 21.5,
+      "band_high_f": 36.9,
+      "high_f": 40.7,
+      "low_f": 17.6
+    },
+    {
+      "iso": "2027-02-20",
+      "offset": 72,
+      "mean_f": 31.1,
+      "band_low_f": 27.3,
+      "band_high_f": 35.0,
+      "high_f": 39.9,
+      "low_f": 22.4
+    },
+    {
+      "iso": "2027-02-21",
+      "offset": 73,
+      "mean_f": 30.6,
+      "band_low_f": 22.8,
+      "band_high_f": 38.4,
+      "high_f": 39.8,
+      "low_f": 21.4
+    },
+    {
+      "iso": "2027-02-22",
+      "offset": 74,
+      "mean_f": 26.9,
+      "band_low_f": 15.7,
+      "band_high_f": 38.0,
+      "high_f": 38.8,
+      "low_f": 14.9
+    },
+    {
+      "iso": "2027-02-23",
+      "offset": 75,
+      "mean_f": 25.5,
+      "band_low_f": 23.5,
+      "band_high_f": 27.5,
+      "high_f": 34.7,
+      "low_f": 16.3
+    },
+    {
+      "iso": "2027-02-24",
+      "offset": 76,
+      "mean_f": 21.8,
+      "band_low_f": 19.0,
+      "band_high_f": 24.6,
+      "high_f": 29.1,
+      "low_f": 14.5
+    },
+    {
+      "iso": "2027-02-25",
+      "offset": 77,
+      "mean_f": 27.8,
+      "band_low_f": 22.1,
+      "band_high_f": 33.4,
+      "high_f": 36.3,
+      "low_f": 19.2
+    },
+    {
+      "iso": "2027-02-26",
+      "offset": 78,
+      "mean_f": 26.1,
+      "band_low_f": 17.5,
+      "band_high_f": 34.8,
+      "high_f": 36.5,
+      "low_f": 15.8
+    },
+    {
+      "iso": "2027-02-27",
+      "offset": 79,
+      "mean_f": 42.5,
+      "band_low_f": 31.7,
+      "band_high_f": 53.2,
+      "high_f": 54.1,
+      "low_f": 30.9
+    },
+    {
+      "iso": "2027-02-28",
+      "offset": 80,
+      "mean_f": 32.5,
+      "band_low_f": 32.4,
+      "band_high_f": 32.5,
+      "high_f": 47.3,
+      "low_f": 17.6
+    },
+    {
+      "iso": "2027-03-01",
+      "offset": 81,
+      "mean_f": 18.6,
+      "band_low_f": 18.2,
+      "band_high_f": 18.9,
+      "high_f": 27.2,
+      "low_f": 10.0
+    },
+    {
+      "iso": "2027-03-02",
+      "offset": 82,
+      "mean_f": 23.5,
+      "band_low_f": 11.7,
+      "band_high_f": 35.4,
+      "high_f": 33.5,
+      "low_f": 13.6
+    },
+    {
+      "iso": "2027-03-03",
+      "offset": 83,
+      "mean_f": 27.6,
+      "band_low_f": 14.6,
+      "band_high_f": 40.6,
+      "high_f": 36.3,
+      "low_f": 19.0
+    },
+    {
+      "iso": "2027-03-04",
+      "offset": 84,
+      "mean_f": 28.7,
+      "band_low_f": 12.5,
+      "band_high_f": 45.0,
+      "high_f": 40.9,
+      "low_f": 16.5
+    },
+    {
+      "iso": "2027-03-05",
+      "offset": 85,
+      "mean_f": 34.6,
+      "band_low_f": 16.5,
+      "band_high_f": 52.6,
+      "high_f": 48.6,
+      "low_f": 20.6
+    },
+    {
+      "iso": "2027-03-06",
+      "offset": 86,
+      "mean_f": 31.2,
+      "band_low_f": 25.1,
+      "band_high_f": 37.3,
+      "high_f": 40.3,
+      "low_f": 22.1
+    },
+    {
+      "iso": "2027-03-07",
+      "offset": 87,
+      "mean_f": 31.6,
+      "band_low_f": 27.3,
+      "band_high_f": 35.9,
+      "high_f": 42.5,
+      "low_f": 20.7
+    },
+    {
+      "iso": "2027-03-08",
+      "offset": 88,
+      "mean_f": 40.8,
+      "band_low_f": 36.2,
+      "band_high_f": 45.3,
+      "high_f": 49.8,
+      "low_f": 31.7
+    },
+    {
+      "iso": "2027-03-09",
+      "offset": 89,
+      "mean_f": 42.7,
+      "band_low_f": 37.8,
+      "band_high_f": 47.7,
+      "high_f": 51.0,
+      "low_f": 34.4
+    },
+    {
+      "iso": "2027-03-10",
+      "offset": 90,
+      "mean_f": 36.7,
+      "band_low_f": 30.5,
+      "band_high_f": 42.9,
+      "high_f": 43.4,
+      "low_f": 29.9
+    },
+    {
+      "iso": "2027-03-11",
+      "offset": 91,
+      "mean_f": 29.5,
+      "band_low_f": 26.6,
+      "band_high_f": 32.5,
+      "high_f": 34.1,
+      "low_f": 25.0
+    },
+    {
+      "iso": "2027-03-12",
+      "offset": 92,
+      "mean_f": 37.6,
+      "band_low_f": 36.7,
+      "band_high_f": 38.5,
+      "high_f": 50.2,
+      "low_f": 25.0
+    },
+    {
+      "iso": "2027-03-13",
+      "offset": 93,
+      "mean_f": 47.6,
+      "band_low_f": 46.9,
+      "band_high_f": 48.4,
+      "high_f": 61.2,
+      "low_f": 34.0
+    },
+    {
+      "iso": "2027-03-14",
+      "offset": 94,
+      "mean_f": 43.9,
+      "band_low_f": 41.2,
+      "band_high_f": 46.6,
+      "high_f": 54.0,
+      "low_f": 33.7
+    },
+    {
+      "iso": "2027-03-15",
+      "offset": 95,
+      "mean_f": 39.7,
+      "band_low_f": 37.2,
+      "band_high_f": 42.3,
+      "high_f": 46.1,
+      "low_f": 33.3
+    },
+    {
+      "iso": "2027-03-16",
+      "offset": 96,
+      "mean_f": 39.0,
+      "band_low_f": 35.4,
+      "band_high_f": 42.5,
+      "high_f": 49.7,
+      "low_f": 28.2
+    },
+    {
+      "iso": "2027-03-17",
+      "offset": 97,
+      "mean_f": 39.2,
+      "band_low_f": 38.7,
+      "band_high_f": 39.8,
+      "high_f": 45.4,
+      "low_f": 33.1
+    },
+    {
+      "iso": "2027-03-18",
+      "offset": 98,
+      "mean_f": 31.3,
+      "band_low_f": 26.7,
+      "band_high_f": 36.0,
+      "high_f": 35.8,
+      "low_f": 26.9
+    },
+    {
+      "iso": "2027-03-19",
+      "offset": 99,
+      "mean_f": 28.5,
+      "band_low_f": 26.1,
+      "band_high_f": 30.9,
+      "high_f": 33.0,
+      "low_f": 24.1
+    },
+    {
+      "iso": "2027-03-20",
+      "offset": 100,
+      "mean_f": 29.5,
+      "band_low_f": 29.0,
+      "band_high_f": 30.0,
+      "high_f": 35.8,
+      "low_f": 23.3
+    },
+    {
+      "iso": "2027-03-21",
+      "offset": 101,
+      "mean_f": 25.2,
+      "band_low_f": 20.8,
+      "band_high_f": 29.6,
+      "high_f": 31.2,
+      "low_f": 19.1
+    },
+    {
+      "iso": "2027-03-22",
+      "offset": 102,
+      "mean_f": 26.2,
+      "band_low_f": 22.4,
+      "band_high_f": 30.0,
+      "high_f": 31.0,
+      "low_f": 21.4
+    },
+    {
+      "iso": "2027-03-23",
+      "offset": 103,
+      "mean_f": 29.3,
+      "band_low_f": 24.4,
+      "band_high_f": 34.2,
+      "high_f": 35.3,
+      "low_f": 23.2
+    },
+    {
+      "iso": "2027-03-24",
+      "offset": 104,
+      "mean_f": 26.6,
+      "band_low_f": 23.0,
+      "band_high_f": 30.2,
+      "high_f": 31.9,
+      "low_f": 21.3
+    },
+    {
+      "iso": "2027-03-25",
+      "offset": 105,
+      "mean_f": 25.4,
+      "band_low_f": 24.2,
+      "band_high_f": 26.7,
+      "high_f": 32.1,
+      "low_f": 18.8
+    },
+    {
+      "iso": "2027-03-26",
+      "offset": 106,
+      "mean_f": 34.0,
+      "band_low_f": 26.7,
+      "band_high_f": 41.3,
+      "high_f": 47.1,
+      "low_f": 20.8
+    },
+    {
+      "iso": "2027-03-27",
+      "offset": 107,
+      "mean_f": 39.7,
+      "band_low_f": 32.3,
+      "band_high_f": 47.2,
+      "high_f": 51.0,
+      "low_f": 28.5
+    },
+    {
+      "iso": "2027-03-28",
+      "offset": 108,
+      "mean_f": 36.5,
+      "band_low_f": 32.3,
+      "band_high_f": 40.7,
+      "high_f": 43.9,
+      "low_f": 29.1
+    },
+    {
+      "iso": "2027-03-29",
+      "offset": 109,
+      "mean_f": 31.7,
+      "band_low_f": 29.9,
+      "band_high_f": 33.5,
+      "high_f": 37.8,
+      "low_f": 25.7
+    },
+    {
+      "iso": "2027-03-30",
+      "offset": 110,
+      "mean_f": 32.6,
+      "band_low_f": 31.8,
+      "band_high_f": 33.4,
+      "high_f": 42.2,
+      "low_f": 23.0
+    },
+    {
+      "iso": "2027-03-31",
+      "offset": 111,
+      "mean_f": 37.6,
+      "band_low_f": 33.3,
+      "band_high_f": 41.9,
+      "high_f": 47.0,
+      "low_f": 28.1
+    },
+    {
+      "iso": "2027-04-01",
+      "offset": 112,
+      "mean_f": 38.6,
+      "band_low_f": 37.0,
+      "band_high_f": 40.1,
+      "high_f": 47.9,
+      "low_f": 29.2
+    },
+    {
+      "iso": "2027-04-02",
+      "offset": 113,
+      "mean_f": 35.2,
+      "band_low_f": 35.1,
+      "band_high_f": 35.2,
+      "high_f": 44.2,
+      "low_f": 26.1
+    },
+    {
+      "iso": "2027-04-03",
+      "offset": 114,
+      "mean_f": 29.7,
+      "band_low_f": 25.1,
+      "band_high_f": 34.3,
+      "high_f": 34.8,
+      "low_f": 24.6
+    },
+    {
+      "iso": "2027-04-04",
+      "offset": 115,
+      "mean_f": 29.3,
+      "band_low_f": 21.5,
+      "band_high_f": 37.0,
+      "high_f": 34.5,
+      "low_f": 24.0
+    },
+    {
+      "iso": "2027-04-05",
+      "offset": 116,
+      "mean_f": 25.9,
+      "band_low_f": 18.7,
+      "band_high_f": 33.2,
+      "high_f": 30.2,
+      "low_f": 21.6
+    },
+    {
+      "iso": "2027-04-06",
+      "offset": 117,
+      "mean_f": 29.9,
+      "band_low_f": 23.9,
+      "band_high_f": 36.0,
+      "high_f": 40.5,
+      "low_f": 19.4
+    },
+    {
+      "iso": "2027-04-07",
+      "offset": 118,
+      "mean_f": 36.0,
+      "band_low_f": 31.6,
+      "band_high_f": 40.5,
+      "high_f": 44.1,
+      "low_f": 28.0
+    },
+    {
+      "iso": "2027-04-08",
+      "offset": 119,
+      "mean_f": 33.6,
+      "band_low_f": 24.3,
+      "band_high_f": 42.9,
+      "high_f": 42.5,
+      "low_f": 24.6
+    },
+    {
+      "iso": "2027-04-09",
+      "offset": 120,
+      "mean_f": 37.4,
+      "band_low_f": 21.7,
+      "band_high_f": 53.0,
+      "high_f": 48.9,
+      "low_f": 25.8
+    },
+    {
+      "iso": "2027-04-10",
+      "offset": 121,
+      "mean_f": 34.2,
+      "band_low_f": 16.3,
+      "band_high_f": 52.0,
+      "high_f": 44.0,
+      "low_f": 24.4
+    },
+    {
+      "iso": "2027-04-11",
+      "offset": 122,
+      "mean_f": 35.8,
+      "band_low_f": 21.9,
+      "band_high_f": 49.7,
+      "high_f": 47.9,
+      "low_f": 23.7
+    },
+    {
+      "iso": "2027-04-12",
+      "offset": 123,
+      "mean_f": 38.5,
+      "band_low_f": 31.8,
+      "band_high_f": 45.1,
+      "high_f": 42.8,
+      "low_f": 34.2
+    },
+    {
+      "iso": "2027-04-13",
+      "offset": 124,
+      "mean_f": 33.8,
+      "band_low_f": 27.9,
+      "band_high_f": 39.8,
+      "high_f": 38.0,
+      "low_f": 29.7
+    },
+    {
+      "iso": "2027-04-14",
+      "offset": 125,
+      "mean_f": 35.5,
+      "band_low_f": 29.5,
+      "band_high_f": 41.5,
+      "high_f": 46.7,
+      "low_f": 24.3
+    },
+    {
+      "iso": "2027-04-15",
+      "offset": 126,
+      "mean_f": 46.4,
+      "band_low_f": 41.4,
+      "band_high_f": 51.4,
+      "high_f": 58.4,
+      "low_f": 34.3
+    },
+    {
+      "iso": "2027-04-16",
+      "offset": 127,
+      "mean_f": 46.1,
+      "band_low_f": 44.5,
+      "band_high_f": 47.8,
+      "high_f": 59.5,
+      "low_f": 32.7
+    },
+    {
+      "iso": "2027-04-17",
+      "offset": 128,
+      "mean_f": 50.3,
+      "band_low_f": 46.8,
+      "band_high_f": 53.9,
+      "high_f": 65.1,
+      "low_f": 35.5
+    },
+    {
+      "iso": "2027-04-18",
+      "offset": 129,
+      "mean_f": 53.3,
+      "band_low_f": 47.8,
+      "band_high_f": 58.7,
+      "high_f": 64.8,
+      "low_f": 41.8
+    },
+    {
+      "iso": "2027-04-19",
+      "offset": 130,
+      "mean_f": 51.9,
+      "band_low_f": 47.3,
+      "band_high_f": 56.5,
+      "high_f": 62.4,
+      "low_f": 41.4
+    },
+    {
+      "iso": "2027-04-20",
+      "offset": 131,
+      "mean_f": 43.0,
+      "band_low_f": 38.7,
+      "band_high_f": 47.3,
+      "high_f": 51.5,
+      "low_f": 34.4
+    },
+    {
+      "iso": "2027-04-21",
+      "offset": 132,
+      "mean_f": 42.7,
+      "band_low_f": 35.1,
+      "band_high_f": 50.2,
+      "high_f": 51.5,
+      "low_f": 33.8
+    },
+    {
+      "iso": "2027-04-22",
+      "offset": 133,
+      "mean_f": 45.4,
+      "band_low_f": 38.5,
+      "band_high_f": 52.2,
+      "high_f": 53.6,
+      "low_f": 37.1
+    },
+    {
+      "iso": "2027-04-23",
+      "offset": 134,
+      "mean_f": 44.2,
+      "band_low_f": 43.8,
+      "band_high_f": 44.5,
+      "high_f": 56.2,
+      "low_f": 32.1
+    },
+    {
+      "iso": "2027-04-24",
+      "offset": 135,
+      "mean_f": 45.5,
+      "band_low_f": 42.6,
+      "band_high_f": 48.3,
+      "high_f": 58.7,
+      "low_f": 32.2
+    },
+    {
+      "iso": "2027-04-25",
+      "offset": 136,
+      "mean_f": 39.4,
+      "band_low_f": 35.0,
+      "band_high_f": 43.8,
+      "high_f": 48.3,
+      "low_f": 30.5
+    },
+    {
+      "iso": "2027-04-26",
+      "offset": 137,
+      "mean_f": 38.6,
+      "band_low_f": 37.9,
+      "band_high_f": 39.4,
+      "high_f": 48.2,
+      "low_f": 29.0
+    },
+    {
+      "iso": "2027-04-27",
+      "offset": 138,
+      "mean_f": 41.5,
+      "band_low_f": 39.6,
+      "band_high_f": 43.4,
+      "high_f": 52.7,
+      "low_f": 30.3
+    },
+    {
+      "iso": "2027-04-28",
+      "offset": 139,
+      "mean_f": 50.1,
+      "band_low_f": 40.2,
+      "band_high_f": 60.0,
+      "high_f": 62.9,
+      "low_f": 37.3
+    },
+    {
+      "iso": "2027-04-29",
+      "offset": 140,
+      "mean_f": 45.1,
+      "band_low_f": 39.8,
+      "band_high_f": 50.4,
+      "high_f": 52.0,
+      "low_f": 38.2
+    },
+    {
+      "iso": "2027-04-30",
+      "offset": 141,
+      "mean_f": 47.9,
+      "band_low_f": 44.3,
+      "band_high_f": 51.5,
+      "high_f": 58.5,
+      "low_f": 37.4
+    },
+    {
+      "iso": "2027-05-01",
+      "offset": 142,
+      "mean_f": 46.5,
+      "band_low_f": 44.2,
+      "band_high_f": 48.8,
+      "high_f": 55.8,
+      "low_f": 37.2
+    },
+    {
+      "iso": "2027-05-02",
+      "offset": 143,
+      "mean_f": 48.7,
+      "band_low_f": 43.8,
+      "band_high_f": 53.7,
+      "high_f": 57.8,
+      "low_f": 39.6
+    },
+    {
+      "iso": "2027-05-03",
+      "offset": 144,
+      "mean_f": 50.6,
+      "band_low_f": 46.9,
+      "band_high_f": 54.4,
+      "high_f": 63.2,
+      "low_f": 38.0
+    },
+    {
+      "iso": "2027-05-04",
+      "offset": 145,
+      "mean_f": 53.5,
+      "band_low_f": 49.3,
+      "band_high_f": 57.6,
+      "high_f": 64.7,
+      "low_f": 42.3
+    },
+    {
+      "iso": "2027-05-05",
+      "offset": 146,
+      "mean_f": 50.9,
+      "band_low_f": 43.7,
+      "band_high_f": 58.2,
+      "high_f": 59.5,
+      "low_f": 42.4
+    },
+    {
+      "iso": "2027-05-06",
+      "offset": 147,
+      "mean_f": 50.5,
+      "band_low_f": 49.4,
+      "band_high_f": 51.6,
+      "high_f": 59.9,
+      "low_f": 41.1
+    },
+    {
+      "iso": "2027-05-07",
+      "offset": 148,
+      "mean_f": 54.7,
+      "band_low_f": 54.0,
+      "band_high_f": 55.3,
+      "high_f": 69.6,
+      "low_f": 39.7
+    },
+    {
+      "iso": "2027-05-08",
+      "offset": 149,
+      "mean_f": 52.1,
+      "band_low_f": 48.6,
+      "band_high_f": 55.5,
+      "high_f": 62.2,
+      "low_f": 42.0
+    },
+    {
+      "iso": "2027-05-09",
+      "offset": 150,
+      "mean_f": 48.6,
+      "band_low_f": 45.2,
+      "band_high_f": 52.0,
+      "high_f": 55.9,
+      "low_f": 41.3
+    },
+    {
+      "iso": "2027-05-10",
+      "offset": 151,
+      "mean_f": 47.8,
+      "band_low_f": 46.2,
+      "band_high_f": 49.5,
+      "high_f": 59.4,
+      "low_f": 36.3
+    },
+    {
+      "iso": "2027-05-11",
+      "offset": 152,
+      "mean_f": 49.6,
+      "band_low_f": 48.8,
+      "band_high_f": 50.4,
+      "high_f": 59.5,
+      "low_f": 39.6
+    },
+    {
+      "iso": "2027-05-12",
+      "offset": 153,
+      "mean_f": 51.8,
+      "band_low_f": 48.0,
+      "band_high_f": 55.6,
+      "high_f": 62.2,
+      "low_f": 41.4
+    },
+    {
+      "iso": "2027-05-13",
+      "offset": 154,
+      "mean_f": 56.1,
+      "band_low_f": 53.3,
+      "band_high_f": 58.9,
+      "high_f": 68.4,
+      "low_f": 43.9
+    },
+    {
+      "iso": "2027-05-14",
+      "offset": 155,
+      "mean_f": 52.5,
+      "band_low_f": 47.8,
+      "band_high_f": 57.2,
+      "high_f": 62.4,
+      "low_f": 42.5
+    },
+    {
+      "iso": "2027-05-15",
+      "offset": 156,
+      "mean_f": 43.9,
+      "band_low_f": 36.5,
+      "band_high_f": 51.4,
+      "high_f": 52.8,
+      "low_f": 35.1
+    },
+    {
+      "iso": "2027-05-16",
+      "offset": 157,
+      "mean_f": 44.4,
+      "band_low_f": 36.1,
+      "band_high_f": 52.6,
+      "high_f": 53.2,
+      "low_f": 35.6
+    },
+    {
+      "iso": "2027-05-17",
+      "offset": 158,
+      "mean_f": 51.2,
+      "band_low_f": 44.0,
+      "band_high_f": 58.5,
+      "high_f": 63.1,
+      "low_f": 39.3
+    },
+    {
+      "iso": "2027-05-18",
+      "offset": 159,
+      "mean_f": 54.9,
+      "band_low_f": 46.3,
+      "band_high_f": 63.4,
+      "high_f": 65.8,
+      "low_f": 44.0
+    },
+    {
+      "iso": "2027-05-19",
+      "offset": 160,
+      "mean_f": 57.5,
+      "band_low_f": 47.9,
+      "band_high_f": 67.1,
+      "high_f": 69.8,
+      "low_f": 45.2
+    },
+    {
+      "iso": "2027-05-20",
+      "offset": 161,
+      "mean_f": 58.2,
+      "band_low_f": 52.2,
+      "band_high_f": 64.2,
+      "high_f": 70.4,
+      "low_f": 46.0
+    },
+    {
+      "iso": "2027-05-21",
+      "offset": 162,
+      "mean_f": 62.1,
+      "band_low_f": 57.3,
+      "band_high_f": 66.9,
+      "high_f": 76.0,
+      "low_f": 48.2
+    },
+    {
+      "iso": "2027-05-22",
+      "offset": 163,
+      "mean_f": 63.1,
+      "band_low_f": 59.3,
+      "band_high_f": 67.0,
+      "high_f": 75.9,
+      "low_f": 50.4
+    },
+    {
+      "iso": "2027-05-23",
+      "offset": 164,
+      "mean_f": 60.0,
+      "band_low_f": 57.1,
+      "band_high_f": 63.0,
+      "high_f": 69.2,
+      "low_f": 50.9
+    },
+    {
+      "iso": "2027-05-24",
+      "offset": 165,
+      "mean_f": 61.5,
+      "band_low_f": 61.2,
+      "band_high_f": 61.9,
+      "high_f": 74.0,
+      "low_f": 49.0
+    },
+    {
+      "iso": "2027-05-25",
+      "offset": 166,
+      "mean_f": 64.9,
+      "band_low_f": 62.2,
+      "band_high_f": 67.6,
+      "high_f": 80.2,
+      "low_f": 49.6
+    },
+    {
+      "iso": "2027-05-26",
+      "offset": 167,
+      "mean_f": 63.3,
+      "band_low_f": 59.4,
+      "band_high_f": 67.2,
+      "high_f": 72.3,
+      "low_f": 54.2
+    },
+    {
+      "iso": "2027-05-27",
+      "offset": 168,
+      "mean_f": 65.3,
+      "band_low_f": 61.3,
+      "band_high_f": 69.3,
+      "high_f": 76.4,
+      "low_f": 54.3
+    },
+    {
+      "iso": "2027-05-28",
+      "offset": 169,
+      "mean_f": 62.9,
+      "band_low_f": 55.1,
+      "band_high_f": 70.6,
+      "high_f": 71.2,
+      "low_f": 54.5
+    },
+    {
+      "iso": "2027-05-29",
+      "offset": 170,
+      "mean_f": 65.0,
+      "band_low_f": 57.3,
+      "band_high_f": 72.8,
+      "high_f": 73.7,
+      "low_f": 56.4
+    },
+    {
+      "iso": "2027-05-30",
+      "offset": 171,
+      "mean_f": 61.3,
+      "band_low_f": 53.3,
+      "band_high_f": 69.3,
+      "high_f": 68.7,
+      "low_f": 53.9
+    },
+    {
+      "iso": "2027-05-31",
+      "offset": 172,
+      "mean_f": 59.3,
+      "band_low_f": 54.0,
+      "band_high_f": 64.5,
+      "high_f": 69.2,
+      "low_f": 49.4
+    },
+    {
+      "iso": "2027-06-01",
+      "offset": 173,
+      "mean_f": 60.2,
+      "band_low_f": 58.8,
+      "band_high_f": 61.5,
+      "high_f": 72.7,
+      "low_f": 47.7
+    },
+    {
+      "iso": "2027-06-02",
+      "offset": 174,
+      "mean_f": 59.8,
+      "band_low_f": 58.2,
+      "band_high_f": 61.3,
+      "high_f": 67.4,
+      "low_f": 52.2
+    },
+    {
+      "iso": "2027-06-03",
+      "offset": 175,
+      "mean_f": 62.3,
+      "band_low_f": 61.1,
+      "band_high_f": 63.5,
+      "high_f": 70.5,
+      "low_f": 54.0
+    },
+    {
+      "iso": "2027-06-04",
+      "offset": 176,
+      "mean_f": 62.5,
+      "band_low_f": 60.9,
+      "band_high_f": 64.0,
+      "high_f": 74.4,
+      "low_f": 50.5
+    },
+    {
+      "iso": "2027-06-05",
+      "offset": 177,
+      "mean_f": 68.7,
+      "band_low_f": 64.6,
+      "band_high_f": 72.8,
+      "high_f": 79.7,
+      "low_f": 57.7
+    },
+    {
+      "iso": "2027-06-06",
+      "offset": 178,
+      "mean_f": 63.0,
+      "band_low_f": 58.3,
+      "band_high_f": 67.8,
+      "high_f": 68.9,
+      "low_f": 57.2
+    },
+    {
+      "iso": "2027-06-07",
+      "offset": 179,
+      "mean_f": 58.4,
+      "band_low_f": 57.4,
+      "band_high_f": 59.5,
+      "high_f": 65.8,
+      "low_f": 51.1
+    },
+    {
+      "iso": "2027-06-08",
+      "offset": 180,
+      "mean_f": 53.2,
+      "band_low_f": 49.9,
+      "band_high_f": 56.6,
+      "high_f": 59.0,
+      "low_f": 47.5
+    },
+    {
+      "iso": "2027-06-09",
+      "offset": 181,
+      "mean_f": 52.7,
+      "band_low_f": 48.2,
+      "band_high_f": 57.2,
+      "high_f": 59.4,
+      "low_f": 46.0
+    },
+    {
+      "iso": "2027-06-10",
+      "offset": 182,
+      "mean_f": 54.1,
+      "band_low_f": 52.2,
+      "band_high_f": 56.0,
+      "high_f": 63.2,
+      "low_f": 45.0
+    },
+    {
+      "iso": "2027-06-11",
+      "offset": 183,
+      "mean_f": 57.9,
+      "band_low_f": 52.7,
+      "band_high_f": 63.0,
+      "high_f": 69.3,
+      "low_f": 46.5
+    },
+    {
+      "iso": "2027-06-12",
+      "offset": 184,
+      "mean_f": 61.6,
+      "band_low_f": 56.2,
+      "band_high_f": 67.0,
+      "high_f": 75.8,
+      "low_f": 47.4
+    },
+    {
+      "iso": "2027-06-13",
+      "offset": 185,
+      "mean_f": 62.3,
+      "band_low_f": 57.2,
+      "band_high_f": 67.5,
+      "high_f": 72.5,
+      "low_f": 52.2
+    },
+    {
+      "iso": "2027-06-14",
+      "offset": 186,
+      "mean_f": 62.5,
+      "band_low_f": 55.9,
+      "band_high_f": 69.0,
+      "high_f": 71.8,
+      "low_f": 53.1
+    },
+    {
+      "iso": "2027-06-15",
+      "offset": 187,
+      "mean_f": 62.6,
+      "band_low_f": 62.3,
+      "band_high_f": 63.0,
+      "high_f": 72.2,
+      "low_f": 53.1
+    },
+    {
+      "iso": "2027-06-16",
+      "offset": 188,
+      "mean_f": 58.8,
+      "band_low_f": 56.5,
+      "band_high_f": 61.2,
+      "high_f": 66.7,
+      "low_f": 51.0
+    },
+    {
+      "iso": "2027-06-17",
+      "offset": 189,
+      "mean_f": 66.0,
+      "band_low_f": 63.7,
+      "band_high_f": 68.4,
+      "high_f": 77.8,
+      "low_f": 54.2
+    },
+    {
+      "iso": "2027-06-18",
+      "offset": 190,
+      "mean_f": 72.8,
+      "band_low_f": 68.1,
+      "band_high_f": 77.5,
+      "high_f": 85.2,
+      "low_f": 60.4
+    },
+    {
+      "iso": "2027-06-19",
+      "offset": 191,
+      "mean_f": 74.9,
+      "band_low_f": 71.0,
+      "band_high_f": 78.9,
+      "high_f": 84.3,
+      "low_f": 65.6
+    },
+    {
+      "iso": "2027-06-20",
+      "offset": 192,
+      "mean_f": 75.5,
+      "band_low_f": 73.6,
+      "band_high_f": 77.4,
+      "high_f": 86.3,
+      "low_f": 64.7
+    },
+    {
+      "iso": "2027-06-21",
+      "offset": 193,
+      "mean_f": 68.0,
+      "band_low_f": 67.0,
+      "band_high_f": 68.9,
+      "high_f": 76.9,
+      "low_f": 59.0
+    },
+    {
+      "iso": "2027-06-22",
+      "offset": 194,
+      "mean_f": 66.1,
+      "band_low_f": 62.0,
+      "band_high_f": 70.2,
+      "high_f": 74.7,
+      "low_f": 57.6
+    },
+    {
+      "iso": "2027-06-23",
+      "offset": 195,
+      "mean_f": 64.9,
+      "band_low_f": 62.4,
+      "band_high_f": 67.5,
+      "high_f": 71.4,
+      "low_f": 58.5
+    },
+    {
+      "iso": "2027-06-24",
+      "offset": 196,
+      "mean_f": 63.5,
+      "band_low_f": 62.9,
+      "band_high_f": 64.2,
+      "high_f": 72.9,
+      "low_f": 54.2
+    },
+    {
+      "iso": "2027-06-25",
+      "offset": 197,
+      "mean_f": 65.7,
+      "band_low_f": 65.4,
+      "band_high_f": 66.0,
+      "high_f": 78.5,
+      "low_f": 52.9
+    },
+    {
+      "iso": "2027-06-26",
+      "offset": 198,
+      "mean_f": 71.2,
+      "band_low_f": 70.5,
+      "band_high_f": 71.8,
+      "high_f": 82.6,
+      "low_f": 59.7
+    },
+    {
+      "iso": "2027-06-27",
+      "offset": 199,
+      "mean_f": 67.5,
+      "band_low_f": 61.8,
+      "band_high_f": 73.2,
+      "high_f": 75.6,
+      "low_f": 59.5
+    },
+    {
+      "iso": "2027-06-28",
+      "offset": 200,
+      "mean_f": 60.4,
+      "band_low_f": 58.0,
+      "band_high_f": 62.8,
+      "high_f": 70.1,
+      "low_f": 50.7
+    },
+    {
+      "iso": "2027-06-29",
+      "offset": 201,
+      "mean_f": 59.5,
+      "band_low_f": 58.5,
+      "band_high_f": 60.5,
+      "high_f": 66.3,
+      "low_f": 52.8
+    },
+    {
+      "iso": "2027-06-30",
+      "offset": 202,
+      "mean_f": 62.6,
+      "band_low_f": 60.9,
+      "band_high_f": 64.2,
+      "high_f": 74.8,
+      "low_f": 50.3
+    },
+    {
+      "iso": "2027-07-01",
+      "offset": 203,
+      "mean_f": 59.4,
+      "band_low_f": 55.3,
+      "band_high_f": 63.5,
+      "high_f": 68.3,
+      "low_f": 50.5
+    },
+    {
+      "iso": "2027-07-02",
+      "offset": 204,
+      "mean_f": 61.0,
+      "band_low_f": 59.9,
+      "band_high_f": 62.1,
+      "high_f": 70.5,
+      "low_f": 51.5
+    },
+    {
+      "iso": "2027-07-03",
+      "offset": 205,
+      "mean_f": 62.4,
+      "band_low_f": 62.3,
+      "band_high_f": 62.5,
+      "high_f": 70.4,
+      "low_f": 54.4
+    },
+    {
+      "iso": "2027-07-04",
+      "offset": 206,
+      "mean_f": 67.5,
+      "band_low_f": 64.9,
+      "band_high_f": 70.2,
+      "high_f": 77.7,
+      "low_f": 57.4
+    },
+    {
+      "iso": "2027-07-05",
+      "offset": 207,
+      "mean_f": 69.5,
+      "band_low_f": 67.8,
+      "band_high_f": 71.2,
+      "high_f": 80.3,
+      "low_f": 58.7
+    },
+    {
+      "iso": "2027-07-06",
+      "offset": 208,
+      "mean_f": 68.4,
+      "band_low_f": 66.4,
+      "band_high_f": 70.4,
+      "high_f": 76.0,
+      "low_f": 60.8
+    },
+    {
+      "iso": "2027-07-07",
+      "offset": 209,
+      "mean_f": 67.9,
+      "band_low_f": 66.0,
+      "band_high_f": 69.7,
+      "high_f": 74.4,
+      "low_f": 61.3
+    },
+    {
+      "iso": "2027-07-08",
+      "offset": 210,
+      "mean_f": 70.1,
+      "band_low_f": 67.1,
+      "band_high_f": 73.1,
+      "high_f": 80.3,
+      "low_f": 59.9
+    },
+    {
+      "iso": "2027-07-09",
+      "offset": 211,
+      "mean_f": 68.8,
+      "band_low_f": 65.6,
+      "band_high_f": 72.0,
+      "high_f": 75.2,
+      "low_f": 62.4
+    },
+    {
+      "iso": "2027-07-10",
+      "offset": 212,
+      "mean_f": 67.4,
+      "band_low_f": 65.5,
+      "band_high_f": 69.3,
+      "high_f": 74.5,
+      "low_f": 60.4
+    },
+    {
+      "iso": "2027-07-11",
+      "offset": 213,
+      "mean_f": 66.5,
+      "band_low_f": 65.8,
+      "band_high_f": 67.2,
+      "high_f": 74.3,
+      "low_f": 58.6
+    },
+    {
+      "iso": "2027-07-12",
+      "offset": 214,
+      "mean_f": 69.8,
+      "band_low_f": 68.1,
+      "band_high_f": 71.6,
+      "high_f": 78.3,
+      "low_f": 61.4
+    },
+    {
+      "iso": "2027-07-13",
+      "offset": 215,
+      "mean_f": 74.1,
+      "band_low_f": 69.8,
+      "band_high_f": 78.3,
+      "high_f": 83.0,
+      "low_f": 65.1
+    },
+    {
+      "iso": "2027-07-14",
+      "offset": 216,
+      "mean_f": 75.4,
+      "band_low_f": 73.3,
+      "band_high_f": 77.5,
+      "high_f": 87.2,
+      "low_f": 63.7
+    },
+    {
+      "iso": "2027-07-15",
+      "offset": 217,
+      "mean_f": 71.6,
+      "band_low_f": 67.6,
+      "band_high_f": 75.5,
+      "high_f": 79.2,
+      "low_f": 63.9
+    },
+    {
+      "iso": "2027-07-16",
+      "offset": 218,
+      "mean_f": 68.0,
+      "band_low_f": 59.5,
+      "band_high_f": 76.4,
+      "high_f": 74.1,
+      "low_f": 61.8
+    },
+    {
+      "iso": "2027-07-17",
+      "offset": 219,
+      "mean_f": 64.6,
+      "band_low_f": 60.0,
+      "band_high_f": 69.2,
+      "high_f": 74.1,
+      "low_f": 55.0
+    },
+    {
+      "iso": "2027-07-18",
+      "offset": 220,
+      "mean_f": 62.2,
+      "band_low_f": 61.0,
+      "band_high_f": 63.3,
+      "high_f": 69.0,
+      "low_f": 55.3
+    },
+    {
+      "iso": "2027-07-19",
+      "offset": 221,
+      "mean_f": 63.8,
+      "band_low_f": 61.0,
+      "band_high_f": 66.6,
+      "high_f": 71.6,
+      "low_f": 55.9
+    },
+    {
+      "iso": "2027-07-20",
+      "offset": 222,
+      "mean_f": 64.1,
+      "band_low_f": 63.5,
+      "band_high_f": 64.7,
+      "high_f": 74.7,
+      "low_f": 53.5
+    },
+    {
+      "iso": "2027-07-21",
+      "offset": 223,
+      "mean_f": 69.8,
+      "band_low_f": 69.6,
+      "band_high_f": 69.9,
+      "high_f": 82.4,
+      "low_f": 57.1
+    },
+    {
+      "iso": "2027-07-22",
+      "offset": 224,
+      "mean_f": 73.0,
+      "band_low_f": 68.9,
+      "band_high_f": 77.1,
+      "high_f": 82.3,
+      "low_f": 63.7
+    },
+    {
+      "iso": "2027-07-23",
+      "offset": 225,
+      "mean_f": 73.0,
+      "band_low_f": 69.0,
+      "band_high_f": 77.1,
+      "high_f": 82.0,
+      "low_f": 64.0
+    },
+    {
+      "iso": "2027-07-24",
+      "offset": 226,
+      "mean_f": 71.0,
+      "band_low_f": 66.3,
+      "band_high_f": 75.7,
+      "high_f": 80.2,
+      "low_f": 61.8
+    },
+    {
+      "iso": "2027-07-25",
+      "offset": 227,
+      "mean_f": 69.2,
+      "band_low_f": 64.8,
+      "band_high_f": 73.6,
+      "high_f": 76.5,
+      "low_f": 61.8
+    },
+    {
+      "iso": "2027-07-26",
+      "offset": 228,
+      "mean_f": 66.9,
+      "band_low_f": 63.3,
+      "band_high_f": 70.4,
+      "high_f": 74.8,
+      "low_f": 58.9
+    },
+    {
+      "iso": "2027-07-27",
+      "offset": 229,
+      "mean_f": 68.6,
+      "band_low_f": 65.4,
+      "band_high_f": 71.9,
+      "high_f": 80.5,
+      "low_f": 56.8
+    },
+    {
+      "iso": "2027-07-28",
+      "offset": 230,
+      "mean_f": 72.7,
+      "band_low_f": 70.5,
+      "band_high_f": 74.9,
+      "high_f": 83.3,
+      "low_f": 62.1
+    },
+    {
+      "iso": "2027-07-29",
+      "offset": 231,
+      "mean_f": 70.9,
+      "band_low_f": 69.3,
+      "band_high_f": 72.5,
+      "high_f": 81.0,
+      "low_f": 60.7
+    },
+    {
+      "iso": "2027-07-30",
+      "offset": 232,
+      "mean_f": 71.9,
+      "band_low_f": 67.5,
+      "band_high_f": 76.3,
+      "high_f": 80.8,
+      "low_f": 63.0
+    },
+    {
+      "iso": "2027-07-31",
+      "offset": 233,
+      "mean_f": 69.6,
+      "band_low_f": 65.8,
+      "band_high_f": 73.4,
+      "high_f": 78.1,
+      "low_f": 61.2
+    },
+    {
+      "iso": "2027-08-01",
+      "offset": 234,
+      "mean_f": 70.8,
+      "band_low_f": 67.2,
+      "band_high_f": 74.4,
+      "high_f": 79.3,
+      "low_f": 62.2
+    },
+    {
+      "iso": "2027-08-02",
+      "offset": 235,
+      "mean_f": 71.0,
+      "band_low_f": 68.1,
+      "band_high_f": 73.8,
+      "high_f": 82.5,
+      "low_f": 59.5
+    },
+    {
+      "iso": "2027-08-03",
+      "offset": 236,
+      "mean_f": 74.3,
+      "band_low_f": 71.7,
+      "band_high_f": 76.9,
+      "high_f": 84.7,
+      "low_f": 63.9
+    },
+    {
+      "iso": "2027-08-04",
+      "offset": 237,
+      "mean_f": 73.6,
+      "band_low_f": 72.7,
+      "band_high_f": 74.5,
+      "high_f": 83.6,
+      "low_f": 63.6
+    },
+    {
+      "iso": "2027-08-05",
+      "offset": 238,
+      "mean_f": 74.2,
+      "band_low_f": 72.0,
+      "band_high_f": 76.4,
+      "high_f": 82.8,
+      "low_f": 65.6
+    },
+    {
+      "iso": "2027-08-06",
+      "offset": 239,
+      "mean_f": 69.4,
+      "band_low_f": 68.0,
+      "band_high_f": 70.8,
+      "high_f": 77.7,
+      "low_f": 61.1
+    },
+    {
+      "iso": "2027-08-07",
+      "offset": 240,
+      "mean_f": 67.2,
+      "band_low_f": 65.8,
+      "band_high_f": 68.7,
+      "high_f": 75.3,
+      "low_f": 59.2
+    },
+    {
+      "iso": "2027-08-08",
+      "offset": 241,
+      "mean_f": 66.1,
+      "band_low_f": 65.1,
+      "band_high_f": 67.0,
+      "high_f": 76.8,
+      "low_f": 55.3
+    },
+    {
+      "iso": "2027-08-09",
+      "offset": 242,
+      "mean_f": 69.0,
+      "band_low_f": 69.0,
+      "band_high_f": 69.1,
+      "high_f": 81.6,
+      "low_f": 56.5
+    },
+    {
+      "iso": "2027-08-10",
+      "offset": 243,
+      "mean_f": 68.1,
+      "band_low_f": 62.7,
+      "band_high_f": 73.5,
+      "high_f": 77.7,
+      "low_f": 58.5
+    },
+    {
+      "iso": "2027-08-11",
+      "offset": 244,
+      "mean_f": 67.9,
+      "band_low_f": 59.0,
+      "band_high_f": 76.8,
+      "high_f": 74.8,
+      "low_f": 61.0
+    },
+    {
+      "iso": "2027-08-12",
+      "offset": 245,
+      "mean_f": 69.1,
+      "band_low_f": 59.6,
+      "band_high_f": 78.5,
+      "high_f": 77.9,
+      "low_f": 60.3
+    },
+    {
+      "iso": "2027-08-13",
+      "offset": 246,
+      "mean_f": 67.7,
+      "band_low_f": 64.2,
+      "band_high_f": 71.2,
+      "high_f": 75.6,
+      "low_f": 59.9
+    },
+    {
+      "iso": "2027-08-14",
+      "offset": 247,
+      "mean_f": 67.1,
+      "band_low_f": 66.8,
+      "band_high_f": 67.5,
+      "high_f": 74.7,
+      "low_f": 59.6
+    },
+    {
+      "iso": "2027-08-15",
+      "offset": 248,
+      "mean_f": 69.7,
+      "band_low_f": 69.5,
+      "band_high_f": 69.8,
+      "high_f": 80.1,
+      "low_f": 59.3
+    },
+    {
+      "iso": "2027-08-16",
+      "offset": 249,
+      "mean_f": 70.8,
+      "band_low_f": 70.7,
+      "band_high_f": 71.0,
+      "high_f": 81.9,
+      "low_f": 59.8
+    },
+    {
+      "iso": "2027-08-17",
+      "offset": 250,
+      "mean_f": 70.5,
+      "band_low_f": 68.6,
+      "band_high_f": 72.4,
+      "high_f": 76.5,
+      "low_f": 64.6
+    },
+    {
+      "iso": "2027-08-18",
+      "offset": 251,
+      "mean_f": 67.8,
+      "band_low_f": 67.7,
+      "band_high_f": 67.9,
+      "high_f": 72.8,
+      "low_f": 62.9
+    },
+    {
+      "iso": "2027-08-19",
+      "offset": 252,
+      "mean_f": 68.4,
+      "band_low_f": 66.1,
+      "band_high_f": 70.7,
+      "high_f": 75.4,
+      "low_f": 61.4
+    },
+    {
+      "iso": "2027-08-20",
+      "offset": 253,
+      "mean_f": 66.1,
+      "band_low_f": 58.6,
+      "band_high_f": 73.6,
+      "high_f": 73.3,
+      "low_f": 58.9
+    },
+    {
+      "iso": "2027-08-21",
+      "offset": 254,
+      "mean_f": 63.1,
+      "band_low_f": 56.6,
+      "band_high_f": 69.7,
+      "high_f": 71.4,
+      "low_f": 54.9
+    },
+    {
+      "iso": "2027-08-22",
+      "offset": 255,
+      "mean_f": 60.3,
+      "band_low_f": 59.8,
+      "band_high_f": 60.9,
+      "high_f": 67.6,
+      "low_f": 53.1
+    },
+    {
+      "iso": "2027-08-23",
+      "offset": 256,
+      "mean_f": 62.9,
+      "band_low_f": 62.1,
+      "band_high_f": 63.8,
+      "high_f": 72.9,
+      "low_f": 53.0
+    },
+    {
+      "iso": "2027-08-24",
+      "offset": 257,
+      "mean_f": 68.0,
+      "band_low_f": 65.6,
+      "band_high_f": 70.5,
+      "high_f": 78.7,
+      "low_f": 57.4
+    },
+    {
+      "iso": "2027-08-25",
+      "offset": 258,
+      "mean_f": 69.2,
+      "band_low_f": 68.2,
+      "band_high_f": 70.2,
+      "high_f": 78.3,
+      "low_f": 60.0
+    },
+    {
+      "iso": "2027-08-26",
+      "offset": 259,
+      "mean_f": 71.3,
+      "band_low_f": 70.9,
+      "band_high_f": 71.8,
+      "high_f": 81.6,
+      "low_f": 61.1
+    },
+    {
+      "iso": "2027-08-27",
+      "offset": 260,
+      "mean_f": 72.0,
+      "band_low_f": 66.8,
+      "band_high_f": 77.3,
+      "high_f": 81.2,
+      "low_f": 62.9
+    },
+    {
+      "iso": "2027-08-28",
+      "offset": 261,
+      "mean_f": 69.3,
+      "band_low_f": 62.7,
+      "band_high_f": 76.0,
+      "high_f": 74.8,
+      "low_f": 63.9
+    },
+    {
+      "iso": "2027-08-29",
+      "offset": 262,
+      "mean_f": 65.5,
+      "band_low_f": 63.0,
+      "band_high_f": 68.0,
+      "high_f": 72.3,
+      "low_f": 58.6
+    },
+    {
+      "iso": "2027-08-30",
+      "offset": 263,
+      "mean_f": 66.2,
+      "band_low_f": 64.3,
+      "band_high_f": 68.0,
+      "high_f": 76.1,
+      "low_f": 56.2
+    },
+    {
+      "iso": "2027-08-31",
+      "offset": 264,
+      "mean_f": 69.9,
+      "band_low_f": 68.3,
+      "band_high_f": 71.5,
+      "high_f": 78.0,
+      "low_f": 61.8
+    },
+    {
+      "iso": "2027-09-01",
+      "offset": 265,
+      "mean_f": 65.7,
+      "band_low_f": 63.4,
+      "band_high_f": 68.0,
+      "high_f": 73.3,
+      "low_f": 58.1
+    },
+    {
+      "iso": "2027-09-02",
+      "offset": 266,
+      "mean_f": 60.6,
+      "band_low_f": 60.4,
+      "band_high_f": 60.7,
+      "high_f": 66.9,
+      "low_f": 54.2
+    },
+    {
+      "iso": "2027-09-03",
+      "offset": 267,
+      "mean_f": 59.2,
+      "band_low_f": 57.6,
+      "band_high_f": 60.7,
+      "high_f": 68.7,
+      "low_f": 49.6
+    },
+    {
+      "iso": "2027-09-04",
+      "offset": 268,
+      "mean_f": 62.1,
+      "band_low_f": 61.6,
+      "band_high_f": 62.5,
+      "high_f": 74.3,
+      "low_f": 49.8
+    },
+    {
+      "iso": "2027-09-05",
+      "offset": 269,
+      "mean_f": 66.2,
+      "band_low_f": 65.8,
+      "band_high_f": 66.5,
+      "high_f": 77.5,
+      "low_f": 54.9
+    },
+    {
+      "iso": "2027-09-06",
+      "offset": 270,
+      "mean_f": 69.4,
+      "band_low_f": 68.5,
+      "band_high_f": 70.2,
+      "high_f": 81.1,
+      "low_f": 57.6
+    },
+    {
+      "iso": "2027-09-07",
+      "offset": 271,
+      "mean_f": 66.0,
+      "band_low_f": 53.5,
+      "band_high_f": 78.5,
+      "high_f": 73.2,
+      "low_f": 58.8
+    },
+    {
+      "iso": "2027-09-08",
+      "offset": 272,
+      "mean_f": 61.5,
+      "band_low_f": 49.1,
+      "band_high_f": 73.8,
+      "high_f": 67.9,
+      "low_f": 55.0
+    },
+    {
+      "iso": "2027-09-09",
+      "offset": 273,
+      "mean_f": 62.8,
+      "band_low_f": 54.9,
+      "band_high_f": 70.7,
+      "high_f": 71.5,
+      "low_f": 54.0
+    },
+    {
+      "iso": "2027-09-10",
+      "offset": 274,
+      "mean_f": 63.9,
+      "band_low_f": 61.6,
+      "band_high_f": 66.1,
+      "high_f": 73.4,
+      "low_f": 54.3
+    },
+    {
+      "iso": "2027-09-11",
+      "offset": 275,
+      "mean_f": 64.5,
+      "band_low_f": 64.3,
+      "band_high_f": 64.8,
+      "high_f": 76.8,
+      "low_f": 52.2
+    },
+    {
+      "iso": "2027-09-12",
+      "offset": 276,
+      "mean_f": 64.4,
+      "band_low_f": 59.5,
+      "band_high_f": 69.3,
+      "high_f": 74.8,
+      "low_f": 54.0
+    },
+    {
+      "iso": "2027-09-13",
+      "offset": 277,
+      "mean_f": 67.9,
+      "band_low_f": 64.8,
+      "band_high_f": 71.1,
+      "high_f": 79.0,
+      "low_f": 56.8
+    },
+    {
+      "iso": "2027-09-14",
+      "offset": 278,
+      "mean_f": 66.8,
+      "band_low_f": 62.7,
+      "band_high_f": 71.0,
+      "high_f": 76.3,
+      "low_f": 57.4
+    },
+    {
+      "iso": "2027-09-15",
+      "offset": 279,
+      "mean_f": 64.4,
+      "band_low_f": 58.7,
+      "band_high_f": 70.0,
+      "high_f": 73.4,
+      "low_f": 55.3
+    },
+    {
+      "iso": "2027-09-16",
+      "offset": 280,
+      "mean_f": 64.8,
+      "band_low_f": 58.2,
+      "band_high_f": 71.5,
+      "high_f": 74.9,
+      "low_f": 54.8
+    },
+    {
+      "iso": "2027-09-17",
+      "offset": 281,
+      "mean_f": 66.7,
+      "band_low_f": 61.9,
+      "band_high_f": 71.6,
+      "high_f": 77.5,
+      "low_f": 56.0
+    },
+    {
+      "iso": "2027-09-18",
+      "offset": 282,
+      "mean_f": 68.0,
+      "band_low_f": 67.3,
+      "band_high_f": 68.6,
+      "high_f": 76.3,
+      "low_f": 59.6
+    },
+    {
+      "iso": "2027-09-19",
+      "offset": 283,
+      "mean_f": 65.8,
+      "band_low_f": 63.4,
+      "band_high_f": 68.2,
+      "high_f": 75.5,
+      "low_f": 56.1
+    },
+    {
+      "iso": "2027-09-20",
+      "offset": 284,
+      "mean_f": 68.0,
+      "band_low_f": 66.4,
+      "band_high_f": 69.7,
+      "high_f": 79.4,
+      "low_f": 56.7
+    },
+    {
+      "iso": "2027-09-21",
+      "offset": 285,
+      "mean_f": 67.3,
+      "band_low_f": 65.2,
+      "band_high_f": 69.4,
+      "high_f": 75.9,
+      "low_f": 58.7
+    },
+    {
+      "iso": "2027-09-22",
+      "offset": 286,
+      "mean_f": 68.4,
+      "band_low_f": 67.4,
+      "band_high_f": 69.3,
+      "high_f": 77.0,
+      "low_f": 59.7
+    },
+    {
+      "iso": "2027-09-23",
+      "offset": 287,
+      "mean_f": 62.9,
+      "band_low_f": 60.9,
+      "band_high_f": 64.9,
+      "high_f": 68.5,
+      "low_f": 57.3
+    },
+    {
+      "iso": "2027-09-24",
+      "offset": 288,
+      "mean_f": 56.5,
+      "band_low_f": 55.9,
+      "band_high_f": 57.2,
+      "high_f": 64.3,
+      "low_f": 48.7
+    },
+    {
+      "iso": "2027-09-25",
+      "offset": 289,
+      "mean_f": 56.7,
+      "band_low_f": 55.4,
+      "band_high_f": 57.9,
+      "high_f": 64.8,
+      "low_f": 48.5
+    },
+    {
+      "iso": "2027-09-26",
+      "offset": 290,
+      "mean_f": 59.1,
+      "band_low_f": 56.5,
+      "band_high_f": 61.8,
+      "high_f": 66.9,
+      "low_f": 51.3
+    },
+    {
+      "iso": "2027-09-27",
+      "offset": 291,
+      "mean_f": 59.3,
+      "band_low_f": 55.3,
+      "band_high_f": 63.2,
+      "high_f": 66.6,
+      "low_f": 52.0
+    },
+    {
+      "iso": "2027-09-28",
+      "offset": 292,
+      "mean_f": 56.9,
+      "band_low_f": 50.6,
+      "band_high_f": 63.2,
+      "high_f": 63.9,
+      "low_f": 50.0
+    },
+    {
+      "iso": "2027-09-29",
+      "offset": 293,
+      "mean_f": 59.7,
+      "band_low_f": 55.4,
+      "band_high_f": 64.0,
+      "high_f": 68.6,
+      "low_f": 50.7
+    },
+    {
+      "iso": "2027-09-30",
+      "offset": 294,
+      "mean_f": 61.6,
+      "band_low_f": 58.7,
+      "band_high_f": 64.4,
+      "high_f": 69.7,
+      "low_f": 53.4
+    },
+    {
+      "iso": "2027-10-01",
+      "offset": 295,
+      "mean_f": 62.3,
+      "band_low_f": 59.9,
+      "band_high_f": 64.8,
+      "high_f": 70.1,
+      "low_f": 54.6
+    },
+    {
+      "iso": "2027-10-02",
+      "offset": 296,
+      "mean_f": 55.4,
+      "band_low_f": 55.0,
+      "band_high_f": 55.7,
+      "high_f": 60.1,
+      "low_f": 50.6
+    },
+    {
+      "iso": "2027-10-03",
+      "offset": 297,
+      "mean_f": 55.7,
+      "band_low_f": 53.3,
+      "band_high_f": 58.1,
+      "high_f": 63.2,
+      "low_f": 48.2
+    },
+    {
+      "iso": "2027-10-04",
+      "offset": 298,
+      "mean_f": 58.2,
+      "band_low_f": 56.8,
+      "band_high_f": 59.6,
+      "high_f": 65.1,
+      "low_f": 51.3
+    },
+    {
+      "iso": "2027-10-05",
+      "offset": 299,
+      "mean_f": 57.2,
+      "band_low_f": 53.5,
+      "band_high_f": 60.9,
+      "high_f": 64.0,
+      "low_f": 50.4
+    },
+    {
+      "iso": "2027-10-06",
+      "offset": 300,
+      "mean_f": 60.0,
+      "band_low_f": 54.4,
+      "band_high_f": 65.6,
+      "high_f": 70.2,
+      "low_f": 49.8
+    },
+    {
+      "iso": "2027-10-07",
+      "offset": 301,
+      "mean_f": 57.7,
+      "band_low_f": 55.6,
+      "band_high_f": 59.9,
+      "high_f": 66.7,
+      "low_f": 48.7
+    },
+    {
+      "iso": "2027-10-08",
+      "offset": 302,
+      "mean_f": 56.0,
+      "band_low_f": 51.4,
+      "band_high_f": 60.7,
+      "high_f": 64.9,
+      "low_f": 47.1
+    },
+    {
+      "iso": "2027-10-09",
+      "offset": 303,
+      "mean_f": 47.7,
+      "band_low_f": 46.7,
+      "band_high_f": 48.6,
+      "high_f": 52.3,
+      "low_f": 43.0
+    },
+    {
+      "iso": "2027-10-10",
+      "offset": 304,
+      "mean_f": 46.2,
+      "band_low_f": 45.0,
+      "band_high_f": 47.5,
+      "high_f": 52.6,
+      "low_f": 39.8
+    },
+    {
+      "iso": "2027-10-11",
+      "offset": 305,
+      "mean_f": 48.0,
+      "band_low_f": 47.5,
+      "band_high_f": 48.5,
+      "high_f": 59.8,
+      "low_f": 36.1
+    },
+    {
+      "iso": "2027-10-12",
+      "offset": 306,
+      "mean_f": 59.2,
+      "band_low_f": 58.4,
+      "band_high_f": 60.1,
+      "high_f": 70.6,
+      "low_f": 47.8
+    },
+    {
+      "iso": "2027-10-13",
+      "offset": 307,
+      "mean_f": 50.8,
+      "band_low_f": 46.5,
+      "band_high_f": 55.1,
+      "high_f": 60.7,
+      "low_f": 40.9
+    },
+    {
+      "iso": "2027-10-14",
+      "offset": 308,
+      "mean_f": 45.6,
+      "band_low_f": 44.3,
+      "band_high_f": 46.9,
+      "high_f": 50.6,
+      "low_f": 40.6
+    },
+    {
+      "iso": "2027-10-15",
+      "offset": 309,
+      "mean_f": 44.1,
+      "band_low_f": 40.5,
+      "band_high_f": 47.8,
+      "high_f": 50.2,
+      "low_f": 38.1
+    },
+    {
+      "iso": "2027-10-16",
+      "offset": 310,
+      "mean_f": 46.6,
+      "band_low_f": 37.5,
+      "band_high_f": 55.8,
+      "high_f": 53.1,
+      "low_f": 40.1
+    },
+    {
+      "iso": "2027-10-17",
+      "offset": 311,
+      "mean_f": 51.5,
+      "band_low_f": 43.6,
+      "band_high_f": 59.5,
+      "high_f": 59.2,
+      "low_f": 43.9
+    },
+    {
+      "iso": "2027-10-18",
+      "offset": 312,
+      "mean_f": 54.2,
+      "band_low_f": 48.2,
+      "band_high_f": 60.3,
+      "high_f": 64.8,
+      "low_f": 43.7
+    },
+    {
+      "iso": "2027-10-19",
+      "offset": 313,
+      "mean_f": 56.6,
+      "band_low_f": 53.2,
+      "band_high_f": 59.9,
+      "high_f": 67.6,
+      "low_f": 45.5
+    },
+    {
+      "iso": "2027-10-20",
+      "offset": 314,
+      "mean_f": 55.9,
+      "band_low_f": 55.0,
+      "band_high_f": 56.9,
+      "high_f": 65.6,
+      "low_f": 46.3
+    },
+    {
+      "iso": "2027-10-21",
+      "offset": 315,
+      "mean_f": 55.5,
+      "band_low_f": 47.3,
+      "band_high_f": 63.8,
+      "high_f": 62.5,
+      "low_f": 48.6
+    },
+    {
+      "iso": "2027-10-22",
+      "offset": 316,
+      "mean_f": 55.2,
+      "band_low_f": 43.9,
+      "band_high_f": 66.5,
+      "high_f": 61.3,
+      "low_f": 49.0
+    },
+    {
+      "iso": "2027-10-23",
+      "offset": 317,
+      "mean_f": 53.2,
+      "band_low_f": 42.7,
+      "band_high_f": 63.7,
+      "high_f": 59.4,
+      "low_f": 47.0
+    },
+    {
+      "iso": "2027-10-24",
+      "offset": 318,
+      "mean_f": 47.6,
+      "band_low_f": 47.6,
+      "band_high_f": 47.7,
+      "high_f": 56.9,
+      "low_f": 38.3
+    },
+    {
+      "iso": "2027-10-25",
+      "offset": 319,
+      "mean_f": 44.6,
+      "band_low_f": 43.1,
+      "band_high_f": 46.0,
+      "high_f": 51.7,
+      "low_f": 37.4
+    },
+    {
+      "iso": "2027-10-26",
+      "offset": 320,
+      "mean_f": 43.3,
+      "band_low_f": 38.6,
+      "band_high_f": 48.1,
+      "high_f": 48.5,
+      "low_f": 38.2
+    },
+    {
+      "iso": "2027-10-27",
+      "offset": 321,
+      "mean_f": 38.2,
+      "band_low_f": 35.3,
+      "band_high_f": 41.1,
+      "high_f": 44.1,
+      "low_f": 32.4
+    },
+    {
+      "iso": "2027-10-28",
+      "offset": 322,
+      "mean_f": 39.9,
+      "band_low_f": 35.8,
+      "band_high_f": 44.0,
+      "high_f": 47.5,
+      "low_f": 32.3
+    },
+    {
+      "iso": "2027-10-29",
+      "offset": 323,
+      "mean_f": 45.0,
+      "band_low_f": 43.2,
+      "band_high_f": 46.9,
+      "high_f": 56.8,
+      "low_f": 33.3
+    },
+    {
+      "iso": "2027-10-30",
+      "offset": 324,
+      "mean_f": 55.5,
+      "band_low_f": 51.6,
+      "band_high_f": 59.5,
+      "high_f": 66.3,
+      "low_f": 44.8
+    },
+    {
+      "iso": "2027-10-31",
+      "offset": 325,
+      "mean_f": 54.7,
+      "band_low_f": 42.9,
+      "band_high_f": 66.6,
+      "high_f": 58.8,
+      "low_f": 50.6
+    },
+    {
+      "iso": "2027-11-01",
+      "offset": 326,
+      "mean_f": 49.1,
+      "band_low_f": 42.7,
+      "band_high_f": 55.4,
+      "high_f": 57.3,
+      "low_f": 40.8
+    },
+    {
+      "iso": "2027-11-02",
+      "offset": 327,
+      "mean_f": 46.5,
+      "band_low_f": 38.6,
+      "band_high_f": 54.4,
+      "high_f": 54.9,
+      "low_f": 38.1
+    },
+    {
+      "iso": "2027-11-03",
+      "offset": 328,
+      "mean_f": 43.2,
+      "band_low_f": 37.9,
+      "band_high_f": 48.6,
+      "high_f": 50.9,
+      "low_f": 35.5
+    },
+    {
+      "iso": "2027-11-04",
+      "offset": 329,
+      "mean_f": 43.0,
+      "band_low_f": 40.1,
+      "band_high_f": 45.9,
+      "high_f": 49.5,
+      "low_f": 36.4
+    },
+    {
+      "iso": "2027-11-05",
+      "offset": 330,
+      "mean_f": 48.7,
+      "band_low_f": 43.7,
+      "band_high_f": 53.6,
+      "high_f": 57.3,
+      "low_f": 40.0
+    },
+    {
+      "iso": "2027-11-06",
+      "offset": 331,
+      "mean_f": 55.4,
+      "band_low_f": 50.9,
+      "band_high_f": 59.9,
+      "high_f": 61.4,
+      "low_f": 49.4
+    },
+    {
+      "iso": "2027-11-07",
+      "offset": 332,
+      "mean_f": 49.3,
+      "band_low_f": 47.8,
+      "band_high_f": 50.8,
+      "high_f": 60.8,
+      "low_f": 37.8
+    },
+    {
+      "iso": "2027-11-08",
+      "offset": 333,
+      "mean_f": 49.6,
+      "band_low_f": 44.4,
+      "band_high_f": 54.8,
+      "high_f": 57.0,
+      "low_f": 42.2
+    },
+    {
+      "iso": "2027-11-09",
+      "offset": 334,
+      "mean_f": 43.7,
+      "band_low_f": 41.0,
+      "band_high_f": 46.4,
+      "high_f": 49.7,
+      "low_f": 37.7
+    },
+    {
+      "iso": "2027-11-10",
+      "offset": 335,
+      "mean_f": 41.2,
+      "band_low_f": 39.2,
+      "band_high_f": 43.2,
+      "high_f": 48.6,
+      "low_f": 33.9
+    },
+    {
+      "iso": "2027-11-11",
+      "offset": 336,
+      "mean_f": 47.5,
+      "band_low_f": 44.9,
+      "band_high_f": 50.2,
+      "high_f": 54.1,
+      "low_f": 40.9
+    },
+    {
+      "iso": "2027-11-12",
+      "offset": 337,
+      "mean_f": 39.7,
+      "band_low_f": 38.9,
+      "band_high_f": 40.5,
+      "high_f": 46.1,
+      "low_f": 33.3
+    },
+    {
+      "iso": "2027-11-13",
+      "offset": 338,
+      "mean_f": 36.1,
+      "band_low_f": 33.3,
+      "band_high_f": 38.9,
+      "high_f": 44.2,
+      "low_f": 27.9
+    },
+    {
+      "iso": "2027-11-14",
+      "offset": 339,
+      "mean_f": 42.3,
+      "band_low_f": 37.8,
+      "band_high_f": 46.8,
+      "high_f": 50.5,
+      "low_f": 34.1
+    },
+    {
+      "iso": "2027-11-15",
+      "offset": 340,
+      "mean_f": 44.7,
+      "band_low_f": 40.0,
+      "band_high_f": 49.4,
+      "high_f": 49.2,
+      "low_f": 40.2
+    },
+    {
+      "iso": "2027-11-16",
+      "offset": 341,
+      "mean_f": 43.9,
+      "band_low_f": 42.0,
+      "band_high_f": 45.8,
+      "high_f": 50.6,
+      "low_f": 37.1
+    },
+    {
+      "iso": "2027-11-17",
+      "offset": 342,
+      "mean_f": 43.4,
+      "band_low_f": 42.4,
+      "band_high_f": 44.4,
+      "high_f": 49.3,
+      "low_f": 37.6
+    },
+    {
+      "iso": "2027-11-18",
+      "offset": 343,
+      "mean_f": 46.4,
+      "band_low_f": 46.1,
+      "band_high_f": 46.6,
+      "high_f": 55.7,
+      "low_f": 37.0
+    },
+    {
+      "iso": "2027-11-19",
+      "offset": 344,
+      "mean_f": 50.8,
+      "band_low_f": 43.8,
+      "band_high_f": 57.7,
+      "high_f": 58.6,
+      "low_f": 43.0
+    },
+    {
+      "iso": "2027-11-20",
+      "offset": 345,
+      "mean_f": 43.2,
+      "band_low_f": 39.7,
+      "band_high_f": 46.8,
+      "high_f": 51.0,
+      "low_f": 35.5
+    },
+    {
+      "iso": "2027-11-21",
+      "offset": 346,
+      "mean_f": 33.8,
+      "band_low_f": 26.5,
+      "band_high_f": 41.1,
+      "high_f": 38.2,
+      "low_f": 29.4
+    },
+    {
+      "iso": "2027-11-22",
+      "offset": 347,
+      "mean_f": 31.6,
+      "band_low_f": 26.8,
+      "band_high_f": 36.5,
+      "high_f": 35.8,
+      "low_f": 27.5
+    },
+    {
+      "iso": "2027-11-23",
+      "offset": 348,
+      "mean_f": 32.9,
+      "band_low_f": 28.6,
+      "band_high_f": 37.3,
+      "high_f": 37.4,
+      "low_f": 28.5
+    },
+    {
+      "iso": "2027-11-24",
+      "offset": 349,
+      "mean_f": 33.5,
+      "band_low_f": 29.2,
+      "band_high_f": 37.9,
+      "high_f": 37.0,
+      "low_f": 30.1
+    },
+    {
+      "iso": "2027-11-25",
+      "offset": 350,
+      "mean_f": 33.3,
+      "band_low_f": 32.3,
+      "band_high_f": 34.2,
+      "high_f": 37.2,
+      "low_f": 29.3
+    },
+    {
+      "iso": "2027-11-26",
+      "offset": 351,
+      "mean_f": 33.1,
+      "band_low_f": 32.1,
+      "band_high_f": 34.2,
+      "high_f": 36.2,
+      "low_f": 30.0
+    },
+    {
+      "iso": "2027-11-27",
+      "offset": 352,
+      "mean_f": 32.4,
+      "band_low_f": 30.7,
+      "band_high_f": 34.0,
+      "high_f": 37.0,
+      "low_f": 27.8
+    },
+    {
+      "iso": "2027-11-28",
+      "offset": 353,
+      "mean_f": 33.4,
+      "band_low_f": 30.4,
+      "band_high_f": 36.3,
+      "high_f": 37.0,
+      "low_f": 29.7
+    },
+    {
+      "iso": "2027-11-29",
+      "offset": 354,
+      "mean_f": 33.4,
+      "band_low_f": 28.2,
+      "band_high_f": 38.7,
+      "high_f": 37.0,
+      "low_f": 29.8
+    },
+    {
+      "iso": "2027-11-30",
+      "offset": 355,
+      "mean_f": 36.5,
+      "band_low_f": 25.6,
+      "band_high_f": 47.3,
+      "high_f": 39.7,
+      "low_f": 33.3
+    },
+    {
+      "iso": "2027-12-01",
+      "offset": 356,
+      "mean_f": 32.2,
+      "band_low_f": 22.5,
+      "band_high_f": 41.9,
+      "high_f": 36.4,
+      "low_f": 28.0
+    },
+    {
+      "iso": "2027-12-02",
+      "offset": 357,
+      "mean_f": 30.6,
+      "band_low_f": 25.1,
+      "band_high_f": 36.0,
+      "high_f": 34.4,
+      "low_f": 26.7
+    },
+    {
+      "iso": "2027-12-03",
+      "offset": 358,
+      "mean_f": 29.0,
+      "band_low_f": 23.0,
+      "band_high_f": 35.1,
+      "high_f": 34.2,
+      "low_f": 23.9
+    },
+    {
+      "iso": "2027-12-04",
+      "offset": 359,
+      "mean_f": 27.2,
+      "band_low_f": 19.2,
+      "band_high_f": 35.1,
+      "high_f": 32.8,
+      "low_f": 21.6
+    },
+    {
+      "iso": "2027-12-05",
+      "offset": 360,
+      "mean_f": 29.6,
+      "band_low_f": 26.0,
+      "band_high_f": 33.2,
+      "high_f": 32.6,
+      "low_f": 26.5
+    },
+    {
+      "iso": "2027-12-06",
+      "offset": 361,
+      "mean_f": 25.2,
+      "band_low_f": 17.4,
+      "band_high_f": 32.9,
+      "high_f": 29.8,
+      "low_f": 20.6
+    },
+    {
+      "iso": "2027-12-07",
+      "offset": 362,
+      "mean_f": 26.8,
+      "band_low_f": 21.0,
+      "band_high_f": 32.5,
+      "high_f": 31.0,
+      "low_f": 22.6
+    },
+    {
+      "iso": "2027-12-08",
+      "offset": 363,
+      "mean_f": 29.3,
+      "band_low_f": 27.2,
+      "band_high_f": 31.3,
+      "high_f": 34.7,
+      "low_f": 23.8
+    },
+    {
+      "iso": "2027-12-09",
+      "offset": 364,
+      "mean_f": 30.5,
+      "band_low_f": 25.9,
+      "band_high_f": 35.1,
+      "high_f": 33.6,
+      "low_f": 27.3
+    }
+  ],
+  "honesty": "This is a pattern, not a day-by-day forecast. Each day shows what the matched years actually did on that day, averaged, with the spread between them. Beyond about two weeks, read the shape of the season, not any single day."
+}
