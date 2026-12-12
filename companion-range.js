@@ -54,6 +54,11 @@
       this.textContent = open ? "TALK" : "MAP";
       this.setAttribute("aria-label", open ? "Return to conversation" : "Open map");
       window.dispatchEvent(new Event("resize"));
+      /* Refit again once the revealed layout has actually landed — the
+         painter re-measures on this second pass (Dec 12, 2026). */
+      requestAnimationFrame(function () {
+        window.dispatchEvent(new Event("resize"));
+      });
     };
     setInterval(function () {
       document.getElementById("range-fix").textContent =

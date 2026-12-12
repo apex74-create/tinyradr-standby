@@ -325,6 +325,20 @@
   /* ---------- light tile map (no Leaflet) ---------- */
   window.CompMap = function (el) {
     var z = 15;
+    /* Refit seat (Dec 12, 2026 — the stick-drone repair's pattern, carried to
+       this painter): the tile field used to be painted only when a redraw
+       trigger happened to fire, at whatever size the container held at that
+       moment, and nothing re-measured when the glass changed size — on the
+       watch the WebView settles its viewport after load, so the load-time
+       paint was the paint that stayed and the map never revealed. Now the
+       painter remembers its last draw and re-fits itself, debounced, on a
+       real size change (ResizeObserver + window resize), when the page
+       comes back to the front, and on bounded post-load settle checks. */
+    var lastPts = null,
+      lastRange,
+      lastW = 0,
+      lastH = 0,
+      refitTimer = null;
     function px(lat, lon) {
       var n = Math.pow(2, z),
         x = ((lon + 180) / 360) * n,
@@ -332,10 +346,34 @@
         y = ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n;
       return { x: x * 256, y: y * 256 };
     }
-    return function draw(pts, rangeKm) {
+    function refit() {
+      if (!lastPts || !lastPts.length) return;
+      if (el.clientWidth === lastW && el.clientHeight === lastH) return;
+      draw(lastPts, lastRange);
+    }
+    function refitSoon() {
+      if (refitTimer) clearTimeout(refitTimer);
+      refitTimer = setTimeout(refit, 150);
+    }
+    if (typeof ResizeObserver !== "undefined") {
+      try {
+        new ResizeObserver(refitSoon).observe(el);
+      } catch (e) {}
+    }
+    window.addEventListener("resize", refitSoon);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) refitSoon();
+    });
+    setTimeout(refit, 600);
+    setTimeout(refit, 2500);
+    function draw(pts, rangeKm) {
       pts = pts.filter(function (p) {
         return p && isFinite(p.lat) && isFinite(p.lon);
       });
+      lastPts = pts;
+      lastRange = rangeKm;
+      lastW = el.clientWidth;
+      lastH = el.clientHeight;
       el.innerHTML = "";
       if (!pts.length) {
         el.innerHTML = '<div class="nomap">NO POSITIONS YET</div>';
@@ -379,10 +417,30 @@
         ox = cx - W / 2,
         oy = cy - H / 2,
         n = Math.pow(2, z);
+      /* Tile health: if every tile fails, the pane must say so in plain
+         words — a silent black pane is a fiction on glass. The house words
+         are the CB deck's: MAP — NO MEASURE · TILES NOT LOADED. The dots
+         are real positions and stay painted either way. */
+      var tilesWanted = 0,
+        tilesLoaded = 0;
+      function tileCheck() {
+        if (!tilesWanted || tilesLoaded > 0) return;
+        if (el.querySelector(".tilefail")) return;
+        var f = document.createElement("div");
+        f.className = "nomap tilefail";
+        f.style.pointerEvents = "none";
+        f.textContent = "MAP — NO MEASURE · TILES NOT LOADED";
+        el.appendChild(f);
+      }
       for (var tx = Math.floor(ox / 256); tx <= Math.floor((ox + W) / 256); tx++)
         for (var ty = Math.floor(oy / 256); ty <= Math.floor((oy + H) / 256); ty++) {
           if (ty < 0 || ty >= n) continue;
           var i = document.createElement("img");
+          tilesWanted++;
+          i.onload = function () {
+            tilesLoaded++;
+          };
+          i.onerror = tileCheck;
           i.referrerPolicy = "strict-origin-when-cross-origin";
           i.src =
             "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/" +
@@ -414,7 +472,9 @@
       c.innerHTML =
         '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; Tiles <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> (Esri, HERE, Garmin, USGS)';
       el.appendChild(c);
-    };
+      setTimeout(tileCheck, 6000);
+    }
+    return draw;
   };
   window.compAgo = function (t) {
     var s = Math.round((Date.now() - t) / 1000);
