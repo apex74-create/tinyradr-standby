@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airplane Radar — Tiny Radar</title>
+<meta name="description" content="The sky over your ZIP: live aircraft on a flat scope, free through the door. Put in your ZIP and the radar centers on your ground.">
+<style>
+  html,body{margin:0;padding:0;background:#010403;color:#b6ffd0;
+    font-family:ui-monospace,Menlo,Consolas,monospace;}
+  #wrap{max-width:560px;margin:0 auto;padding:22px 16px 40px;box-sizing:border-box;}
+  .brand{font-size:11px;letter-spacing:5px;color:#2bd97c;}
+  h1{font-size:30px;letter-spacing:3px;color:#eaffef;margin:6px 0 2px;font-weight:700;}
+  .sub{font-size:11px;letter-spacing:2px;color:#8fd9a4;margin:0 0 18px;}
+  .panel{border:1px solid rgba(57,255,106,.35);background:#020a06;padding:16px 14px;box-sizing:border-box;}
+  .panel p{font-size:13px;line-height:1.65;letter-spacing:.4px;margin:0 0 12px;color:#b6ffd0;}
+  .panel p.dim{color:#8fd9a4;font-size:12px;}
+  label{display:block;font-size:10px;letter-spacing:3px;color:#8fd9a4;margin:14px 0 5px;}
+  input{width:100%;box-sizing:border-box;background:#010403;border:1px solid rgba(57,255,106,.5);
+    color:#eaffef;font:inherit;font-size:16px;letter-spacing:1px;padding:10px 12px;outline:none;}
+  input:focus{border-color:#39ff6a;}
+  button{width:100%;margin-top:18px;background:#39ff6a;border:0;color:#02130a;font:inherit;
+    font-weight:700;font-size:14px;letter-spacing:2px;padding:12px;cursor:pointer;}
+  button:disabled{opacity:.55;cursor:wait;}
+  .err{display:none;margin-top:12px;font-size:12px;letter-spacing:.4px;color:#ff7a7a;line-height:1.5;}
+  .cen-h{font-size:17px;font-weight:700;letter-spacing:4px;color:#eaffef;text-align:center;}
+  .cen-sub{font-size:10px;letter-spacing:2px;color:#8fd9a4;text-align:center;margin:3px 0 10px;}
+  #plotbox{text-align:center;}
+  #airplot{display:inline-block;}
+  .air-line{font-size:11px;letter-spacing:1px;color:#8fd9a4;margin:6px 0;line-height:1.55;word-wrap:break-word;}
+  .air-warn{color:#ffb52e;}
+  .air-detail{color:#2bd97c;margin:0 0 8px;}
+  .cen-sec{font-size:11px;letter-spacing:3px;color:#eaffef;margin:16px 0 8px;
+    border-top:1px solid rgba(57,255,106,.25);padding-top:10px;}
+  .cen-row{display:flex;justify-content:space-between;gap:10px;font-size:12px;letter-spacing:.5px;}
+  .cen-nm{color:#eaffef;font-weight:700;}
+  .cen-rs{color:#b6ffd0;text-align:right;}
+  .air-stale{opacity:.45;}
+  .foot{margin-top:26px;font-size:10px;letter-spacing:1.5px;color:#2bd97c;line-height:1.7;text-align:center;}
+  .foot a{color:#8fd9a4;}
+  .scope-link{display:block;text-align:center;margin-top:14px;font-size:12px;letter-spacing:2px;color:#39ff6a;}
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<main id="wrap">
+  <div class="brand">TINY RADAR</div>
+  <h1>AIRPLANE RADAR</h1>
+  <p class="sub">THE SKY OVER YOUR ZIP — LIVE AIRCRAFT ON A FLAT SCOPE, FREE</p>
+
+  <!-- THE DOOR: ZIP + email in, one free window out. -->
+  <section class="panel" id="door">
+    <p>Put in your ZIP and the radar centers on your ground — every aircraft
+      inside forty miles, plotted as it flies, the same aircraft page the
+      Signal Scope carries.</p>
+    <p>The door asks an email. Each entry is written down — your ZIP, your
+      email, the time — and that entry opens one free window: seventy-two
+      hours on the radar, the same cadence the house faces run on. When the
+      window ends, the radar stops and you come back through this door.</p>
+    <form id="doorform" autocomplete="on">
+      <label for="zip">YOUR ZIP CODE</label>
+      <input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code"
+             maxlength="5" placeholder="49751" required>
+      <label for="email">YOUR EMAIL</label>
+      <input id="email" name="email" type="email" autocomplete="email"
+             placeholder="you@example.com" required>
+      <button type="submit" id="doorbtn">OPEN THE RADAR</button>
+      <div class="err" id="doorerr"></div>
+    </form>
+    <p class="dim" style="margin-top:14px">No window on it at all: the Signal
+      Scope carries this radar in the full kit, on your wrist, wherever you
+      stand. <a class="scope-link" style="display:inline;margin:0" href="/">TINYRADR.COM</a></p>
+  </section>
+
+  <!-- THE RADAR: the aircraft page, anchored on the door's ZIP. -->
+  <section class="panel" id="radar" hidden>
+    <div class="cen-h">AIRCRAFT</div>
+    <div class="cen-sub">GOD’S EYE · FLAT SCOPE · NORTH UP</div>
+    <div id="plotbox"><canvas id="airplot" width="300" height="300"></canvas></div>
+    <div class="air-line" id="anchorline"></div>
+    <div class="air-line" id="feedline"></div>
+    <div class="air-line" id="winline"></div>
+    <div class="cen-sec">AIRCRAFT — RINGS TO 40 MI</div>
+    <div id="contacts"></div>
+    <div class="air-line" style="margin-top:12px">THE PLOT RE-PULLS EVERY 30 SECONDS WHILE THIS PAGE IS UP.</div>
+  </section>
+
+  <!-- THE EXPIRY: plain words, one reload button, the licence door. -->
+  <section class="panel" id="expired" hidden>
+    <p style="color:#ffb52e;font-weight:700;letter-spacing:2px">THE FREE WINDOW HAS EXPIRED</p>
+    <p>Your seventy-two hours ran out — that is the whole of it. Reload the
+      page and come through the door again, ZIP and email, same as before,
+      and a new window opens.</p>
+    <p>Or skip the door for good: the Signal Scope carries this radar in
+      the full kit, with no window on it.</p>
+    <button type="button" id="reloadbtn">RELOAD THE PAGE</button>
+    <a class="scope-link" href="/">TINYRADR.COM — THE SIGNAL SCOPE</a>
+  </section>
+
+  <div class="foot">TINY RADAR · APEX AIR SOLUTIONS<br>
+    THE AIRCRAFT ARE REAL, PULLED LIVE, OR THE PAGE SAYS SO.</div>
+</main>
+<script>
+'use strict';
+/* ================================================================
+   THE AIRPLANE HOOK — the Signal Scope's aircraft page, hung free
+   on Tiny Radar behind the ZIP + email door.
+
+   THE FEED is the scope's own road: ADS-B through the HOUSE GATE
+   (gate.apex-airsolutions.com/adsb — adsb.lol sends no CORS header,
+   so a browser can never read it direct; the gate is the estate's
+   pass-through). The plot, the sweep, the pin-hit bloom and the
+   honest feed states are the scope page's own, carried over whole:
+   a failed pull keeps the last picture and says DID NOT ANSWER with
+   the last-good time; it never hangs and it never invents a contact.
+
+   THE DOOR is POST /api/public/air-radar: ZIP + email in, the ZIP's
+   coordinates back, one metrics record written server-side per
+   entry. The free window is seventy-two hours from the entry — the
+   house faces' cadence. On expiry the radar stops, this panel says
+   so in plain words, and the only way back is a reload through the
+   door. That reload is the design, not a defect.
+   ================================================================ */
+var AIR_GATE = 'https://gate.apex-airsolutions.com/adsb';
+var AIR = { on: false, contacts: [], lastGood: 0, fail: 0, pulls: 0, pullTimer: null, textTimer: null, winTimer: null };
+var AIR_REFRESH_MS = 30000, AIR_STALE_MS = 60000, AIR_RINGS_MI = 40;
+var AIR_ANIM = { raf: 0, sweepNow: 0, sweepPrev: -1, prevSweepDeg: null, sweepDeg: 0, parked: true, bloom: null, owed: null };
+var AIR_LAST_TRACK = {};
+var AIR_BLOOM_RISE = 350, AIR_BLOOM_HOLD = 950, AIR_BLOOM_FADE = 700;
+var ANCHOR = null; /* { lat, lon, zip, place, state } */
+var WIN = null;    /* { expiresAt } */
+var WIN_KEY = 'apex.airRadar.window.v1';
+
+function $(id) { return document.getElementById(id); }
+function show(id) {
+  $('door').hidden = id !== 'door';
+  $('radar').hidden = id !== 'radar';
+  $('expired').hidden = id !== 'expired';
+}
+function storeWindow(w) {
+  try { localStorage.setItem(WIN_KEY, JSON.stringify(w)); } catch (e) { /* storage off — the window lives in this page only */ }
+}
+function clearWindow() {
+  try { localStorage.removeItem(WIN_KEY); } catch (e) { /* nothing to clear */ }
+}
+function readWindow() {
+  try {
+    var raw = localStorage.getItem(WIN_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+/* ---------- the scope's plot math, carried over ---------- */
+function airRangeBearing(aLat, aLon, fLat, fLon) {
+  var n = (fLat - aLat) * 111.32;
+  var e = (fLon - aLon) * 111.32 * Math.cos(aLat * Math.PI / 180);
+  var km = Math.sqrt(n * n + e * e);
+  var brg = Math.atan2(e, n) * 180 / Math.PI;
+  if (brg < 0) brg += 360;
+  return { mi: km / 1.609344, brg: brg };
+}
+var AIR_POINTS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+function airPoint(brg) { return AIR_POINTS[Math.round(brg / 22.5) % 16]; }
+function airClock(ts) {
+  var d = new Date(ts), p = function (v) { return (v < 10 ? '0' : '') + v; };
+  return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+function airParseAdsblol(j, anchor) {
+  var out = [];
+  if (!j || !j.ac) return out;
+  for (var i = 0; i < j.ac.length; i++) {
+    var a = j.ac[i];
+    if (typeof a.lat !== 'number' || typeof a.lon !== 'number') continue;
+    var rb = airRangeBearing(anchor.lat, anchor.lon, a.lat, a.lon);
+    var name = (a.flight || '').replace(/\s+/g, '');
+    if (!name) name = a.r || (a.hex ? a.hex.toUpperCase() : 'UNKNOWN');
+    var akey = a.hex ? a.hex.toUpperCase() : name;
+    var atrk = (typeof a.track === 'number') ? a.track : null;
+    if (atrk !== null) AIR_LAST_TRACK[akey] = atrk;
+    out.push({
+      name: name, reg: a.r || '', type: a.t || '', hex: akey,
+      alt: (typeof a.alt_baro === 'number') ? Math.round(a.alt_baro) : (a.alt_baro === 'ground' ? 'GROUND' : null),
+      gs: (typeof a.gs === 'number') ? Math.round(a.gs) : null,
+      track: atrk,
+      lastTrack: (akey in AIR_LAST_TRACK) ? AIR_LAST_TRACK[akey] : null,
+      mi: rb.mi, brg: rb.brg
+    });
+  }
+  out.sort(function (x, y) { return x.mi - y.mi; });
+  return out;
+}
+/* The full name rides the bloom's bubble, never the bare code; a code
+   the table does not hold rides as its own code — a name is never
+   invented for a frame the desk has not identified. */
+var AIR_TYPE_NAMES = {
+  A319: 'Airbus A319', A320: 'Airbus A320', A321: 'Airbus A321',
+  A19N: 'Airbus A319neo', A20N: 'Airbus A320neo', A21N: 'Airbus A321neo',
+  A306: 'Airbus A300', A310: 'Airbus A310',
+  A332: 'Airbus A330-200', A333: 'Airbus A330-300', A338: 'Airbus A330-800neo', A339: 'Airbus A330-900neo',
+  A343: 'Airbus A340-300', A345: 'Airbus A340-500', A346: 'Airbus A340-600',
+  A359: 'Airbus A350-900', A35K: 'Airbus A350-1000', A388: 'Airbus A380-800',
+  B712: 'Boeing 717', B722: 'Boeing 727-200',
+  B733: 'Boeing 737-300', B734: 'Boeing 737-400', B735: 'Boeing 737-500',
+  B736: 'Boeing 737-600', B737: 'Boeing 737-700', B738: 'Boeing 737-800', B739: 'Boeing 737-900',
+  B37M: 'Boeing 737 MAX 7', B38M: 'Boeing 737 MAX 8', B39M: 'Boeing 737 MAX 9', B3XM: 'Boeing 737 MAX 10',
+  B741: 'Boeing 747-100', B742: 'Boeing 747-200', B744: 'Boeing 747-400', B748: 'Boeing 747-8',
+  B752: 'Boeing 757-200', B753: 'Boeing 757-300',
+  B762: 'Boeing 767-200', B763: 'Boeing 767-300', B764: 'Boeing 767-400',
+  B772: 'Boeing 777-200', B773: 'Boeing 777-300', B77L: 'Boeing 777-200LR', B77W: 'Boeing 777-300ER', B77F: 'Boeing 777 Freighter',
+  B788: 'Boeing 787-8', B789: 'Boeing 787-9', B78X: 'Boeing 787-10',
+  E170: 'Embraer E170', E175: 'Embraer E175', E190: 'Embraer E190', E195: 'Embraer E195',
+  E75S: 'Embraer E175', E75L: 'Embraer E175', E290: 'Embraer E190-E2', E295: 'Embraer E195-E2',
+  CRJ1: 'Bombardier CRJ100', CRJ2: 'Bombardier CRJ200', CRJ7: 'Bombardier CRJ700', CRJ9: 'Bombardier CRJ900', CRJX: 'Bombardier CRJ1000',
+  AT43: 'ATR 42', AT45: 'ATR 42-500', AT72: 'ATR 72', AT75: 'ATR 72-500', AT76: 'ATR 72-600',
+  DH8A: 'Dash 8-100', DH8B: 'Dash 8-200', DH8C: 'Dash 8-300', DH8D: 'Dash 8-400',
+  C172: 'Cessna 172 Skyhawk', C152: 'Cessna 152', C150: 'Cessna 150', C182: 'Cessna 182 Skylane', C208: 'Cessna 208 Caravan', C210: 'Cessna 210 Centurion',
+  PA28: 'Piper PA-28 Cherokee', PA32: 'Piper PA-32', SR20: 'Cirrus SR20', SR22: 'Cirrus SR22',
+  BE20: 'Beechcraft King Air 200', BE30: 'Beechcraft King Air 300', BE36: 'Beechcraft Bonanza', C90: 'Beechcraft King Air C90',
+  GLF4: 'Gulfstream IV', GLF5: 'Gulfstream V', GL5T: 'Bombardier Global 5000', GLEX: 'Bombardier Global Express',
+  C56X: 'Cessna Citation Excel', C680: 'Cessna Citation Latitude', C700: 'Cessna Citation Longitude',
+  F16: 'F-16 Fighting Falcon', F15: 'F-15 Eagle', A10: 'A-10 Thunderbolt II', C130: 'C-130 Hercules', C17: 'C-17 Globemaster III', K35R: 'KC-135 Stratotanker'
+};
+function airTypeName(code) {
+  if (!code) return '';
+  return AIR_TYPE_NAMES[code] || code;
+}
+function airHeading(c) {
+  if (c.track !== null && c.track !== undefined) return { deg: c.track, src: 'FEED' };
+  if (c.lastTrack !== null && c.lastTrack !== undefined) return { deg: c.lastTrack, src: 'LAST-KNOWN' };
+  return { deg: 0, src: 'NORTH' };
+}
+/* The jet: a long, sleek fuselage with delta wings short and stubby,
+   drawn nose-up around the origin at length L — the caller translates,
+   rotates to heading and scales. One path, so the ground shadow is the
+   same silhouette offset on the board. */
+function airJetPath(g, L) {
+  var h = L / 2, w = L * 0.075;
+  g.beginPath();
+  g.moveTo(0, -h);
+  g.quadraticCurveTo(w, -h * 0.55, w, -h * 0.05);
+  g.lineTo(w * 3.4, h * 0.52);
+  g.lineTo(w * 3.4, h * 0.66);
+  g.lineTo(w, h * 0.58);
+  g.lineTo(w, h * 0.80);
+  g.lineTo(w * 2.2, h * 0.98);
+  g.lineTo(w, h * 0.94);
+  g.quadraticCurveTo(w * 0.8, h, 0, h);
+  g.quadraticCurveTo(-w * 0.8, h, -w, h * 0.94);
+  g.lineTo(-w * 2.2, h * 0.98);
+  g.lineTo(-w, h * 0.80);
+  g.lineTo(-w, h * 0.58);
+  g.lineTo(-w * 3.4, h * 0.66);
+  g.lineTo(-w * 3.4, h * 0.52);
+  g.lineTo(-w, -h * 0.05);
+  g.quadraticCurveTo(-w, -h * 0.55, 0, -h);
+  g.closePath();
+}
+
+/* ---------- the feed ---------- */
+function airPull() {
+  AIR.pulls++;
+  var url = AIR_GATE + '/v2/lat/' + ANCHOR.lat.toFixed(3) + '/lon/' + ANCHOR.lon.toFixed(3) + '/dist/50';
+  try {
+    fetch(url)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (j && j.ac) { AIR.contacts = airParseAdsblol(j, ANCHOR); AIR.lastGood = Date.now(); AIR.fail = 0; }
+        else AIR.fail++;
+        if (AIR.on) renderText();
+      })
+      .catch(function () { AIR.fail++; if (AIR.on) renderText(); });
+  } catch (e) { AIR.fail++; if (AIR.on) renderText(); }
+}
+
+/* ---------- the words under the plot ---------- */
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function winLeftText() {
+  var ms = WIN.expiresAt - Date.now();
+  if (ms <= 0) return '0M';
+  var mins = Math.ceil(ms / 60000);
+  var h = Math.floor(mins / 60), m = mins % 60;
+  return h > 0 ? (h + 'H ' + (m < 10 ? '0' : '') + m + 'M') : (m + 'M');
+}
+function renderText() {
+  var now = Date.now();
+  var stale = AIR.lastGood && (now - AIR.lastGood > AIR_STALE_MS);
+  $('anchorline').textContent = 'ANCHOR ' + ANCHOR.lat.toFixed(4) + ', ' + ANCHOR.lon.toFixed(4) +
+    ' · ZIP ' + ANCHOR.zip + (ANCHOR.place ? ' — ' + ANCHOR.place.toUpperCase() + (ANCHOR.state ? ', ' + ANCHOR.state.toUpperCase() : '') : '');
+  var fl = $('feedline');
+  if (!AIR.pulls) { fl.textContent = 'FEED — FIRST PULL NOT RUN YET'; fl.className = 'air-line'; }
+  else if (AIR.lastGood && !AIR.fail) {
+    fl.innerHTML = 'ADSB VIA HOUSE GATE · PULLED ' + airClock(AIR.lastGood) + ' · ' + AIR.contacts.length +
+      (AIR.contacts.length === 1 ? ' CONTACT' : ' CONTACTS') + ' · REFRESH 30S' + (stale ? ' · <span class="air-warn">STALE</span>' : '');
+    fl.className = 'air-line';
+  } else if (AIR.lastGood && AIR.fail) {
+    fl.textContent = 'AIRCRAFT FEED DID NOT ANSWER · LAST GOOD ' + airClock(AIR.lastGood) + (stale ? ' · STALE' : '');
+    fl.className = 'air-line air-warn';
+  } else {
+    fl.textContent = 'AIRCRAFT FEED DID NOT ANSWER · NO GOOD PULL YET';
+    fl.className = 'air-line air-warn';
+  }
+  $('winline').textContent = 'FREE WINDOW — ' + winLeftText() + ' LEFT · THEN THE DOOR AGAIN';
+  var html = '';
+  if (!AIR.contacts.length) {
+    html = '<div class="air-line">' + (AIR.lastGood ? 'NONE IN RANGE ON THE LAST GOOD PULL' : 'NO CONTACTS MEASURED YET') + '</div>';
+  }
+  for (var i = 0; i < AIR.contacts.length; i++) {
+    var c = AIR.contacts[i];
+    var nm = c.name + (c.type ? ' · ' + c.type : '') + (c.reg && c.reg !== c.name ? ' · ' + c.reg : '');
+    var rs = (c.alt === null ? 'ALT —' : (c.alt === 'GROUND' ? 'GROUND' : c.alt + ' FT')) + ' · ' +
+      (c.gs === null ? '— KT' : c.gs + ' KT') + ' · ' + (c.track === null ? 'HDG —' : 'HDG ' + Math.round(c.track));
+    html += '<div class="' + (stale ? 'air-stale' : '') + '"><div class="cen-row"><span class="cen-nm">' + esc(nm) +
+      '</span><span class="cen-rs">' + esc(rs) + '</span></div>' +
+      '<div class="air-line air-detail">' + c.mi.toFixed(1) + ' MI · BRG ' + Math.round(c.brg) + ' · ' + airPoint(c.brg) +
+      (c.mi > AIR_RINGS_MI ? ' · OFF THE RINGS' : '') + '</div></div>';
+  }
+  $('contacts').innerHTML = html;
+}
+
+/* ---------- the plot: rings, sweep, pins, and the bloom ---------- */
+function airDrawPlot() {
+  var cvv = $('airplot');
+  if (!cvv || !AIR.on) return;
+  var box = $('plotbox');
+  var wpx = Math.max(220, box.clientWidth - 4);
+  var side = Math.min(wpx, 420);
+  if (cvv.width !== side) { cvv.width = side; cvv.height = side; }
+  var g = cvv.getContext('2d');
+  var cx = side / 2, cy = side / 2, R = side / 2 - 14;
+  g.clearRect(0, 0, side, side);
+  g.strokeStyle = 'rgba(57,255,106,.35)'; g.fillStyle = '#8fd9a4';
+  g.lineWidth = 1; g.font = '9px ui-monospace,Menlo,Consolas,monospace'; g.textAlign = 'center';
+  for (var r = 1; r <= 4; r++) {
+    g.beginPath(); g.arc(cx, cy, R * r / 4, 0, Math.PI * 2); g.stroke();
+    g.fillText(String(r * 10), cx + R * r / 4 - (r === 4 ? 16 : 6), cy - 3);
+  }
+  g.beginPath(); g.moveTo(cx - R, cy); g.lineTo(cx + R, cy); g.moveTo(cx, cy - R); g.lineTo(cx, cy + R); g.stroke();
+  g.fillStyle = '#39ff6a';
+  g.fillText('N', cx, cy - R - 3); g.fillText('S', cx, cy + R + 10);
+  g.fillText('E', cx + R + 6, cy + 3); g.fillText('W', cx - R - 6, cy + 3);
+  g.fillStyle = '#eaffef'; g.beginPath(); g.arc(cx, cy, 2.5, 0, Math.PI * 2); g.fill();
+  /* THE SWEEP: bright leading edge, fading wedge trail, one turn per
+     4 s. The parked law rides with it: until the feed has answered
+     once, the needle rests at north — a turning sweep over a feed
+     that never answered would assert a listening watch that is not
+     listening, and the page already prints DID NOT ANSWER below. */
+  var airParked = !AIR.lastGood;
+  var tNow = performance.now();
+  if (AIR_ANIM.sweepPrev < 0) AIR_ANIM.sweepPrev = tNow;
+  else { var asd = tNow - AIR_ANIM.sweepPrev; if (!airParked) AIR_ANIM.sweepNow += asd > 500 ? 16.7 : Math.min(50, Math.max(0, asd)); AIR_ANIM.sweepPrev = tNow; }
+  var aAng = airParked ? -Math.PI / 2 : (AIR_ANIM.sweepNow % 4000) / 4000 * Math.PI * 2 - Math.PI / 2;
+  var sweepDeg = (aAng * 180 / Math.PI + 90 + 360) % 360;
+  AIR_ANIM.sweepDeg = sweepDeg; AIR_ANIM.parked = airParked;
+  g.globalAlpha = 1;
+  if (!airParked) {
+    var aTrail = Math.PI * 0.30, aSlices = 18;
+    for (var as = aSlices; as >= 1; as--) {
+      var aa0 = aAng - aTrail * as / aSlices, aa1 = aAng - aTrail * (as - 1) / aSlices;
+      g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R - 4, aa0, aa1); g.closePath();
+      g.fillStyle = 'rgba(57,255,106,' + (0.006 + 0.069 * (1 - (as - 1) / aSlices)) + ')'; g.fill();
+    }
+  }
+  g.beginPath(); g.moveTo(cx, cy);
+  g.lineTo(cx + Math.cos(aAng) * (R - 4), cy + Math.sin(aAng) * (R - 4));
+  g.strokeStyle = airParked ? 'rgba(182,255,208,.4)' : '#b6ffd0'; g.lineWidth = 2; g.stroke();
+  /* THE HIT — the needle touching a pin starts that pin's ONE bloom
+     cycle. Only one bloom lives at a time; a pin touched while a
+     bloom is up is OWED the next touch, so two pins a few degrees
+     apart take turns instead of the trailing pin starving. */
+  if (AIR_ANIM.owed) {
+    var owedLive = false;
+    for (var oi = 0; oi < AIR.contacts.length; oi++) if (AIR.contacts[oi].hex === AIR_ANIM.owed && AIR.contacts[oi].mi <= AIR_RINGS_MI) owedLive = true;
+    if (!owedLive) AIR_ANIM.owed = null;
+  }
+  if (!airParked && AIR_ANIM.prevSweepDeg !== null) {
+    var stepDeg = (sweepDeg - AIR_ANIM.prevSweepDeg + 360) % 360;
+    if (stepDeg > 0 && stepDeg < 180) {
+      for (var bi = 0; bi < AIR.contacts.length; bi++) {
+        var bc0 = AIR.contacts[bi];
+        if (bc0.mi > AIR_RINGS_MI) continue;
+        var bd = (bc0.brg - AIR_ANIM.prevSweepDeg + 360) % 360;
+        if (bd > 0 && bd <= stepDeg) {
+          if (AIR_ANIM.bloom) { if (!AIR_ANIM.owed) AIR_ANIM.owed = bc0.hex; }
+          else if (AIR_ANIM.owed && AIR_ANIM.owed !== bc0.hex) { /* the owed pin's turn is coming — pass plain */ }
+          else { AIR_ANIM.bloom = { key: bc0.hex, at: Date.now() }; if (AIR_ANIM.owed === bc0.hex) AIR_ANIM.owed = null; }
+          break;
+        }
+      }
+    }
+  }
+  AIR_ANIM.prevSweepDeg = sweepDeg;
+  var now = Date.now();
+  var stale = AIR.lastGood && (now - AIR.lastGood > AIR_STALE_MS);
+  g.globalAlpha = stale ? 0.45 : 1;
+  for (var i = 0; i < AIR.contacts.length; i++) {
+    var c = AIR.contacts[i];
+    if (c.mi > AIR_RINGS_MI) continue;
+    var rad = c.brg * Math.PI / 180, rr = (c.mi / AIR_RINGS_MI) * R;
+    var x = cx + Math.sin(rad) * rr, y = cy - Math.cos(rad) * rr;
+    g.fillStyle = '#39ff6a';
+    g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.fill();
+    if (c.track !== null) {
+      var tr = c.track * Math.PI / 180;
+      g.strokeStyle = '#39ff6a'; g.beginPath(); g.moveTo(x, y);
+      g.lineTo(x + Math.sin(tr) * 10, y - Math.cos(tr) * 10); g.stroke();
+    }
+    if (!(AIR_ANIM.bloom && AIR_ANIM.bloom.key === c.hex)) {
+      g.fillStyle = '#b6ffd0';
+      g.font = '9px ui-monospace,Menlo,Consolas,monospace';
+      var tw = g.measureText(c.name).width;
+      var lx = x >= cx ? x + 5 : x - 5 - tw;
+      lx = Math.max(2, Math.min(side - tw - 2, lx));
+      g.textAlign = 'left';
+      g.fillText(c.name, lx, y - 4);
+    }
+  }
+  /* THE BLOOM: the touched pin blows up into the sleek delta jet,
+     rising off its own ground shadow, nose-to-tail in its direction
+     of travel, the full name and the header fields riding in a
+     bubble beside it — then the whole bloom fades back into the
+     dot as the needle sweeps on. Rise, hold, fade: one cycle. */
+  if (AIR_ANIM.bloom) {
+    var bc = null;
+    for (var bj = 0; bj < AIR.contacts.length; bj++) if (AIR.contacts[bj].hex === AIR_ANIM.bloom.key) bc = AIR.contacts[bj];
+    if (!bc || bc.mi > AIR_RINGS_MI) AIR_ANIM.bloom = null;
+    else {
+      var bel = now - AIR_ANIM.bloom.at;
+      var bTot = AIR_BLOOM_RISE + AIR_BLOOM_HOLD + AIR_BLOOM_FADE;
+      if (bel >= bTot) AIR_ANIM.bloom = null;
+      else {
+        var bk, balpha;
+        if (bel < AIR_BLOOM_RISE) { var brk = bel / AIR_BLOOM_RISE; bk = 1 - (1 - brk) * (1 - brk); balpha = bk; }
+        else if (bel < AIR_BLOOM_RISE + AIR_BLOOM_HOLD) { bk = 1; balpha = 1; }
+        else { var bft = (bel - AIR_BLOOM_RISE - AIR_BLOOM_HOLD) / AIR_BLOOM_FADE; bk = 1 - 0.45 * bft; balpha = 1 - bft; }
+        var brad = bc.brg * Math.PI / 180, brr = (bc.mi / AIR_RINGS_MI) * R;
+        var bx0 = cx + Math.sin(brad) * brr, by0 = cy - Math.cos(brad) * brr;
+        var hd = airHeading(bc), htr = hd.deg * Math.PI / 180;
+        var JL = 40, jsc = 0.35 + 0.65 * bk;
+        g.save();
+        g.globalAlpha = balpha * 0.38;
+        g.translate(bx0 + 2 + 5 * bk, by0 + 3 + 6 * bk); g.rotate(htr); g.scale(jsc * 0.95, jsc * 0.95);
+        airJetPath(g, JL); g.fillStyle = '#000000'; g.fill();
+        g.restore();
+        g.save();
+        g.globalAlpha = balpha;
+        g.translate(bx0, by0 - 3 * bk); g.rotate(htr); g.scale(jsc, jsc);
+        airJetPath(g, JL); g.fillStyle = '#03130a'; g.fill();
+        g.strokeStyle = '#39ff6a'; g.lineWidth = 1.3 / jsc; g.stroke();
+        g.restore();
+        var tn = airTypeName(bc.type);
+        var blines = [];
+        blines.push(tn ? tn.toUpperCase() : bc.name);
+        blines.push(bc.name + (bc.reg && bc.reg !== bc.name ? ' · ' + bc.reg : '') + (tn && bc.type ? ' · ' + bc.type : ''));
+        blines.push((bc.alt === null ? 'ALT —' : (bc.alt === 'GROUND' ? 'GROUND' : bc.alt + ' FT')) + ' · ' + (bc.gs === null ? '— KT' : bc.gs + ' KT') + ' · ' + (bc.track === null ? 'HDG —' : 'HDG ' + Math.round(bc.track)));
+        blines.push(bc.mi.toFixed(1) + ' MI · BRG ' + Math.round(bc.brg) + ' · ' + airPoint(bc.brg));
+        g.save();
+        g.globalAlpha = balpha;
+        g.font = '700 10px ui-monospace,Menlo,Consolas,monospace';
+        var bw = 0;
+        for (var bl = 0; bl < blines.length; bl++) bw = Math.max(bw, g.measureText(blines[bl]).width);
+        bw += 12;
+        var bh = blines.length * 12 + 9;
+        var bbx = Math.max(2, Math.min(side - bw - 2, bx0 - bw / 2));
+        var bby = by0 - 3 * bk - (JL / 2) * jsc - bh - 5;
+        if (bby < 2) bby = by0 + (JL / 2) * jsc + 8;
+        if (bby + bh > side - 2) bby = side - bh - 2;
+        g.beginPath();
+        if (g.roundRect) g.roundRect(bbx, bby, bw, bh, 5); else g.rect(bbx, bby, bw, bh);
+        g.fillStyle = 'rgba(2,16,9,.93)'; g.fill();
+        g.strokeStyle = 'rgba(57,255,106,.75)'; g.lineWidth = 1; g.stroke();
+        var tx = Math.max(bbx + 8, Math.min(bbx + bw - 8, bx0));
+        g.beginPath();
+        if (bby + bh <= by0) { g.moveTo(tx - 4, bby + bh); g.lineTo(tx + 4, bby + bh); g.lineTo(bx0, by0 - 2); }
+        else { g.moveTo(tx - 4, bby); g.lineTo(tx + 4, bby); g.lineTo(bx0, by0 + 2); }
+        g.closePath(); g.fillStyle = 'rgba(2,16,9,.93)'; g.fill();
+        g.textAlign = 'left';
+        for (var b2 = 0; b2 < blines.length; b2++) {
+          g.font = (b2 === 0 ? '700 ' : '') + '10px ui-monospace,Menlo,Consolas,monospace';
+          g.fillStyle = b2 === 0 ? '#eaffef' : '#b6ffd0';
+          g.fillText(blines[b2], bbx + 6, bby + 13 + b2 * 12);
+        }
+        g.restore();
+      }
+    }
+  }
+  g.globalAlpha = 1;
+}
+function airTick() {
+  if (!AIR.on) return;
+  airDrawPlot();
+  AIR_ANIM.raf = requestAnimationFrame(airTick);
+}
+
+/* ---------- the window ---------- */
+function startRadar() {
+  show('radar');
+  AIR.on = true;
+  AIR.pulls = 0; AIR.fail = 0; AIR.lastGood = 0; AIR.contacts = [];
+  AIR_ANIM.sweepPrev = -1; AIR_ANIM.sweepNow = 0; AIR_ANIM.prevSweepDeg = null; AIR_ANIM.bloom = null; AIR_ANIM.owed = null;
+  renderText();
+  airPull();
+  AIR.pullTimer = setInterval(airPull, AIR_REFRESH_MS);
+  AIR.textTimer = setInterval(renderText, 5000);
+  AIR.winTimer = setInterval(function () {
+    if (Date.now() >= WIN.expiresAt) { expireNow(); return; }
+    $('winline').textContent = 'FREE WINDOW — ' + winLeftText() + ' LEFT · THEN THE DOOR AGAIN';
+  }, 1000);
+  AIR_ANIM.raf = requestAnimationFrame(airTick);
+}
+function stopRadar() {
+  AIR.on = false;
+  if (AIR.pullTimer) clearInterval(AIR.pullTimer);
+  if (AIR.textTimer) clearInterval(AIR.textTimer);
+  if (AIR.winTimer) clearInterval(AIR.winTimer);
+  if (AIR_ANIM.raf) cancelAnimationFrame(AIR_ANIM.raf);
+  AIR.pullTimer = AIR.textTimer = AIR.winTimer = null;
+}
+function expireNow() {
+  stopRadar();
+  clearWindow();
+  WIN = null;
+  show('expired');
+}
+
+/* ---------- the door ---------- */
+$('doorform').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var btn = $('doorbtn'), err = $('doorerr');
+  err.style.display = 'none';
+  btn.disabled = true;
+  btn.textContent = 'OPENING…';
+  var zip = $('zip').value.replace(/\s+/g, '');
+  var email = $('email').value.replace(/\s+/g, '');
+  fetch('/api/public/air-radar', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ zip: zip, email: email })
+  }).then(function (r) {
+    return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+  }).then(function (res) {
+    btn.disabled = false;
+    btn.textContent = 'OPEN THE RADAR';
+    if (!res.ok) {
+      err.textContent = (res.j && res.j.error) ? res.j.error : 'The door did not answer — try again in a moment.';
+      err.style.display = 'block';
+      return;
+    }
+    var j = res.j;
+    ANCHOR = { lat: j.lat, lon: j.lon, zip: j.zip, place: j.place, state: j.state };
+    WIN = { expiresAt: Date.now() + j.windowMs };
+    storeWindow({ zip: ANCHOR.zip, email: email, lat: ANCHOR.lat, lon: ANCHOR.lon, place: ANCHOR.place, state: ANCHOR.state, expiresAt: WIN.expiresAt });
+    startRadar();
+  }).catch(function () {
+    btn.disabled = false;
+    btn.textContent = 'OPEN THE RADAR';
+    err.textContent = 'The door did not answer — try again in a moment.';
+    err.style.display = 'block';
+  });
+});
+$('reloadbtn').addEventListener('click', function () { location.reload(); });
+
+/* ---------- boot: a live window walks straight back in; an expired
+   one is cleared and explained; anything else is the door. ---------- */
+(function boot() {
+  var w = readWindow();
+  if (w && typeof w.expiresAt === 'number' && typeof w.lat === 'number' && typeof w.lon === 'number') {
+    if (Date.now() < w.expiresAt) {
+      ANCHOR = { lat: w.lat, lon: w.lon, zip: w.zip || '', place: w.place || null, state: w.state || null };
+      WIN = { expiresAt: w.expiresAt };
+      startRadar();
+      return;
+    }
+    clearWindow();
+    show('expired');
+    return;
+  }
+  show('door');
+})();
+</script>
+</body>
+</html>
