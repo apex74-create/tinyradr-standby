@@ -1,7 +1,7 @@
 {
   "property": "tinyradr.com",
-  "builtFromSha": "e5fc5af02f04a4a8932cac8a2ab6acb96cee87f6",
-  "builtAt": "2026-12-15T14:15:12.127Z",
+  "builtFromSha": "2a454cae8dc2331179d880c50af8b575ffe6731f",
+  "builtAt": "2026-12-15T18:52:03.419Z",
   "routes": {
     "/": {
       "status": 200,
@@ -13,7 +13,7 @@
     },
     "/forecast": {
       "status": 200,
-      "bytes": 15667
+      "bytes": 15668
     }
   }
 }
