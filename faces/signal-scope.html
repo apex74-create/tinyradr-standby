@@ -18,6 +18,10 @@
   #tag { position:absolute; text-align:center; color:#b6ffd0; font-weight:700; font-variant-numeric:tabular-nums; text-shadow:0 0 8px rgba(57,255,106,.5); }
   #mapline { position:absolute; left:0; text-align:center; color:#3f6b4d; width:100%; }
   .strip { position:absolute; left:0; text-align:center; color:#3f6b4d; width:100%; }
+  #portalbar { position:absolute; left:0; width:100%; bottom:7.2%; text-align:center; z-index:5; }
+  #portalbar input { width:7em; background:rgba(2,20,10,.88); border:1px solid #166b32; color:#eaffef; font:inherit; font-weight:700; letter-spacing:.2em; text-align:center; padding:.45em .2em; border-radius:.4em; }
+  #portalbar input::placeholder { color:#3f6b4d; letter-spacing:.08em; }
+  #portalbar button { background:rgba(2,20,10,.88); border:1px solid #39ff6a; color:#39ff6a; font:inherit; font-weight:700; letter-spacing:.12em; padding:.45em .7em; margin-left:.4em; border-radius:.4em; cursor:pointer; }
 </style></head>
 <body>
 <div id="stage">
@@ -32,6 +36,11 @@
   <div id="tag"></div>
   <div id="mapline">FREQUENCY RINGS — AMBER 2.4 GHZ · GREEN 5 GHZ · BLUE 6 GHZ · ANGLE = CHANNEL · PEAK = RSSI · DENT = CO-CHANNEL CROWD · RIPPLE = RSSI WANDER</div>
   <div class="strip">APEX SIGNAL WATCH · BLIP RADIUS = RSSI · NO POSITION FIX · SRC NAMES THE PIPE · TINYRADAR.COM</div>
+  <div id="portalbar">
+    <input id="portalzip" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="ZIP">
+    <button id="portalgo" type="button">CENTER</button>
+    <button id="portaldet" type="button">DETROIT</button>
+  </div>
 </div>
 <script>
 // SWEEP-CLOCK PRIMING (SWEEP FIX, Nov 11, 2026; corrected same day after a
@@ -183,6 +192,7 @@
     // frequency rings + blips — the data layer, drawn from the
     // scrubbed scan state (see the ingest script at the end of body).
     if (typeof drawDataRings === 'function') drawDataRings(ctx, c, R);
+    if (typeof drawPortalLayer === 'function') drawPortalLayer(ctx, c, R);
     // sweep: bright leading edge + fading wedge trail (one turn per 4s).
     // SWEEP FIX (Nov 11, 2026): the bearing rides a MONOTONIC SWEEP CLOCK,
     // never the raw frame timestamp. The old code fed the rAF timestamp
@@ -466,7 +476,13 @@
   setInterval(function () {
     var mode = document.getElementById('mode');
     var tag = document.getElementById('tag');
-    if (!ringState.src) { mode.textContent = 'SCOPE STANDBY'; tag.textContent = ''; return; }
+    if (!ringState.src) {
+      if (window.__portalState && window.__portalState.active) {
+        mode.textContent = window.__portalState.mode;
+        tag.textContent = window.__portalState.tag;
+      } else { mode.textContent = 'SCOPE STANDBY'; tag.textContent = ''; }
+      return;
+    }
     var stale = Date.now() - ringState.at > 20000;
     window.__scopeState.stale = stale;
     var n = ringState.aps.length;
@@ -483,5 +499,190 @@
       tag.textContent = (s0.ssid || '(HIDDEN)') + ' ' + s0.rssi + ' DBM' + arrow;
     } else tag.textContent = '';
   }, 500);
+</script>
+<script>
+  // THE AIRPLANE PORTAL — this face's front on the open web (Dec 16, 2026).
+  // The scope above was born a watch face: in the app shell its data layer
+  // is fed Wi-Fi scans through ApexWifiPush, and that seat is untouched —
+  // when the shell speaks, it takes the face back and the portal stands
+  // down. Everywhere else (a browser on tinyradr.com) the front of this
+  // face is the airplane portal: live aircraft on the same glass, Detroit
+  // on load, a ZIP box to re-center on the visitor's own ground.
+  //
+  // THE FEED is ADS-B through this house's own door — GET
+  // /api/public/adsb (src/routes/api/public/adsb.ts) — because the feed
+  // itself sends no CORS header and a browser can never read it direct.
+  // The door answers real positions or a plain-words failure; this page
+  // prints whichever it gets. A failed pull keeps the last picture and
+  // says so with its time. Nothing here invents a contact: an empty sky
+  // reads as an empty sky, in words.
+  //
+  // THE FRICTION DOCTRINE — the owner's design, deliberate and declared:
+  // the web portal is the free taste, and it is built to run behind the
+  // sky. The constants below are the whole mechanism, in the open — the
+  // live tool, second by second with no range cap, is the Signal Scope
+  // application, and the bottom strip on this face says where it lives.
+  (function () {
+    var PORTAL_RANGE_NM = 60;      // the portal's whole sky: 60 nautical miles, no zoom
+    var PORTAL_REFRESH_MS = 90000; // the portal re-pulls every 90 seconds; the app is live
+    var PORTAL_DELAY_S = 120;      // every aircraft is plotted where it was this many
+                                   // seconds ago, worked back along its own track and
+                                   // ground speed — the web picture runs behind the
+                                   // sky on purpose, so the taste stays a taste
+    var PORTAL_MAX_BLIPS = 24;     // the nearest two dozen aircraft, no more
+    var PORTAL_LABELS = 6;         // callsigns ride the nearest few only
+    var DETROIT = { lat: 42.3314, lon: -83.0458, label: 'DETROIT MI' };
+
+    var bar = document.getElementById('portalbar');
+    // In the app shell the container's bound is present and the shell owns
+    // this face: the portal never stands up there at all.
+    if (window.ApexBound) { if (bar) bar.style.display = 'none'; return; }
+
+    var anchor = { lat: DETROIT.lat, lon: DETROIT.lon, label: DETROIT.label };
+    var picture = null; // { at, aircraft: [delay-adjusted, nearest first] }
+    var lastGoodAt = 0;
+    var active = true;
+    window.__portalState = { active: true, mode: 'AIR PORTAL · DETROIT MI', tag: 'PULLING THE SKY' };
+
+    var mapline = document.getElementById('mapline');
+    var strip = document.querySelector('.strip');
+    var MAPLINE_HOME = mapline.textContent, STRIP_HOME = strip.textContent;
+    mapline.textContent = 'AIRCRAFT — LIVE ADS-B · RINGS TO 60 NM · THE WEB PICTURE UPDATES EVERY 90 SECONDS AND RUNS BEHIND THE SKY';
+    strip.textContent = 'THE LIVE ONE IS THE APP — SIGNAL SCOPE · $10 · TINYRADR.COM/DOWNLOADS';
+
+    function setState(mode, tag) {
+      window.__portalState.mode = mode;
+      window.__portalState.tag = tag;
+    }
+    function clockOf(ms) {
+      var d = new Date(ms);
+      function p(n) { return (n < 10 ? '0' : '') + n; }
+      return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+    }
+    // Work each aircraft back along its own track by the declared delay
+    // (plus the fix's own staleness), then keep the nearest PORTAL_MAX_BLIPS
+    // inside the range. An aircraft with no speed or track on its fix is
+    // plotted where the feed puts it — the delay rides the ones that can
+    // carry it, and no position is ever invented.
+    function delayAdjust(list) {
+      var out = [];
+      for (var i = 0; i < list.length; i++) {
+        var a = list[i], lat = a.lat, lon = a.lon;
+        var lag = PORTAL_DELAY_S + (a.seen_pos || 0);
+        if (typeof a.gs === 'number' && typeof a.track === 'number' && a.gs > 0) {
+          var backNm = a.gs * lag / 3600, tr = a.track * Math.PI / 180;
+          lat -= backNm * Math.cos(tr) / 60;
+          lon -= backNm * Math.sin(tr) / (60 * Math.cos(a.lat * Math.PI / 180));
+        }
+        var dLat = (lat - anchor.lat) * 60;
+        var dLon = (lon - anchor.lon) * 60 * Math.cos(anchor.lat * Math.PI / 180);
+        var dist = Math.sqrt(dLat * dLat + dLon * dLon);
+        if (dist > PORTAL_RANGE_NM) continue;
+        out.push({ flight: a.flight || '', lat: lat, lon: lon, track: a.track, dist: dist });
+      }
+      out.sort(function (x, y) { return x.dist - y.dist; });
+      return out.slice(0, PORTAL_MAX_BLIPS);
+    }
+
+    window.drawPortalLayer = function (g, c, R) {
+      if (!active || !picture || !picture.aircraft.length) return;
+      var maxR = R - 4, cosA = Math.cos(anchor.lat * Math.PI / 180);
+      for (var i = 0; i < picture.aircraft.length; i++) {
+        var a = picture.aircraft[i];
+        var x = c + (a.lon - anchor.lon) * 60 * cosA / PORTAL_RANGE_NM * maxR;
+        var y = c - (a.lat - anchor.lat) * 60 / PORTAL_RANGE_NM * maxR;
+        if (typeof a.track === 'number') {
+          var tr = a.track * Math.PI / 180;
+          g.beginPath();
+          g.moveTo(x, y);
+          g.lineTo(x + Math.sin(tr) * R * 0.055, y - Math.cos(tr) * R * 0.055);
+          g.strokeStyle = 'rgba(57,255,106,.75)';
+          g.lineWidth = Math.max(1.5, R * 0.007);
+          g.stroke();
+        }
+        g.beginPath(); g.arc(x, y, Math.max(2.5, R * 0.017), 0, Math.PI * 2);
+        g.fillStyle = '#39ff6a'; g.fill();
+        if (i < PORTAL_LABELS && a.flight) {
+          g.fillStyle = '#b6ffd0';
+          g.font = '700 ' + Math.max(9, Math.floor(R * 0.052)) + 'px ui-monospace,Menlo,Consolas,monospace';
+          g.textAlign = 'center'; g.textBaseline = 'bottom';
+          g.fillText(a.flight, x, y - R * 0.028);
+        }
+      }
+    };
+
+    function pull(zip) {
+      var url = '/api/public/adsb?' + (zip
+        ? 'zip=' + encodeURIComponent(zip)
+        : 'lat=' + anchor.lat.toFixed(4) + '&lon=' + anchor.lon.toFixed(4));
+      fetch(url).then(function (res) {
+        return res.json().then(function (j) { return { ok: res.ok, j: j }; });
+      }).then(function (r) {
+        if (!active) return;
+        if (!r.ok) {
+          var msg = (r.j && r.j.error) ? String(r.j.error).toUpperCase() : 'FEED DID NOT ANSWER';
+          if (picture && !zip) setState('AIR PORTAL · ' + anchor.label, 'FEED DID NOT ANSWER · LAST PICTURE ' + clockOf(lastGoodAt));
+          else setState('AIR PORTAL · ' + anchor.label, msg);
+          return;
+        }
+        var j = r.j;
+        if (j.anchor) {
+          var lbl = ((j.anchor.place ? String(j.anchor.place).toUpperCase() : '') +
+                     (j.anchor.state ? ' ' + j.anchor.state : '') +
+                     (j.anchor.zip ? ' · ' + j.anchor.zip : '')).trim();
+          anchor = { lat: j.anchor.lat, lon: j.anchor.lon, label: lbl || anchor.label };
+        }
+        picture = { at: j.at || Date.now(), aircraft: delayAdjust(j.aircraft || []) };
+        lastGoodAt = picture.at;
+        if (picture.aircraft.length) {
+          setState('AIR PORTAL · ' + anchor.label + ' · ' + picture.aircraft.length + ' AIRCRAFT',
+                   'PICTURE ' + clockOf(lastGoodAt) + ' · RUNS ' + PORTAL_DELAY_S + 'S BEHIND THE SKY');
+        } else {
+          setState('AIR PORTAL · ' + anchor.label,
+                   'NO AIRCRAFT IN THE DELAYED PICTURE RIGHT NOW');
+        }
+      }).catch(function () {
+        if (!active) return;
+        if (picture) setState('AIR PORTAL · ' + anchor.label, 'FEED DID NOT ANSWER · LAST PICTURE ' + clockOf(lastGoodAt));
+        else setState('AIR PORTAL · ' + anchor.label, 'FEED DID NOT ANSWER — TRY AGAIN IN A MOMENT');
+      });
+    }
+
+    function submitZip() {
+      var v = document.getElementById('portalzip').value.replace(/\D/g, '');
+      if (!/^\d{5}$/.test(v)) {
+        setState('AIR PORTAL · ' + anchor.label, 'ENTER THE FIVE DIGITS OF YOUR ZIP CODE');
+        return;
+      }
+      setState('AIR PORTAL · ' + anchor.label, 'CENTERING ON ZIP ' + v);
+      pull(v);
+    }
+    document.getElementById('portalgo').addEventListener('click', submitZip);
+    document.getElementById('portalzip').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') submitZip();
+    });
+    document.getElementById('portaldet').addEventListener('click', function () {
+      anchor = { lat: DETROIT.lat, lon: DETROIT.lon, label: DETROIT.label };
+      document.getElementById('portalzip').value = '';
+      setState('AIR PORTAL · DETROIT MI', 'CENTERING ON DETROIT');
+      pull(null);
+    });
+
+    // The shell takes the face back: the first Wi-Fi snapshot stands the
+    // portal down, hides its bar, and puts the face's own words back.
+    setInterval(function () {
+      if (active && typeof ringState !== 'undefined' && ringState && ringState.src) {
+        active = false;
+        window.__portalState.active = false;
+        if (bar) bar.style.display = 'none';
+        mapline.textContent = MAPLINE_HOME;
+        strip.textContent = STRIP_HOME;
+      }
+    }, 1000);
+
+    pull(null);
+    setInterval(function () { if (active) pull(null); }, PORTAL_REFRESH_MS);
+  })();
+
 </script>
 </body></html>
