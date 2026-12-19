@@ -1,7 +1,7 @@
 {
   "property": "tinyradr.com",
-  "builtFromSha": "2f4273d90cf14048b64c5e39667e8e0edefc4783",
-  "builtAt": "2026-12-19T03:58:00.642Z",
+  "builtFromSha": "4a3af6a07b5fca0c36f6f83ac5ee8783c7beb0db",
+  "builtAt": "2026-12-19T04:12:19.188Z",
   "routes": {
     "/": {
       "status": 200,

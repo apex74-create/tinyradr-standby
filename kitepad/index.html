@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>KITE PAD — Phone Controller</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #070a07; color: #cfe6cf; height: 100%; }
+  body {
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    height: 100dvh; width: 100vw; max-width: 100vw; overflow: hidden; display: flex; flex-direction: column;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent; touch-action: none;
+  }
+  #top { width: 100%; min-width: 0; padding: 10px 12px 6px; text-align: center; flex: 0 0 auto; }
+  #top .title { font-size: 22px; font-weight: bold; letter-spacing: 3px; color: #69f06e; }
+  #top .sub { font-size: 12px; color: #8fae8f; margin-top: 2px; }
+  #pairRow { display: flex; gap: 8px; justify-content: center; align-items: stretch; margin-top: 10px; }
+  #code {
+    font-family: inherit; font-size: 34px; font-weight: bold; letter-spacing: 10px;
+    text-align: center; text-transform: uppercase; width: 190px;
+    background: #0a120a; color: #ffcf87; border: 2px solid #3d6b3d; border-radius: 8px;
+    padding: 4px 0 4px 10px; outline: none;
+  }
+  #connectBtn {
+    font-family: inherit; font-size: 17px; font-weight: bold; letter-spacing: 1px;
+    background: #1e4d1e; color: #eaffea; border: 2px solid #69f06e; border-radius: 8px;
+    padding: 0 18px; cursor: pointer;
+  }
+  #connectBtn.on { background: #4d2a05; border-color: #ffb85c; color: #ffe9c4; }
+  #status { font-size: 15px; padding: 0 6px; margin-top: 8px; color: #ffb85c; min-height: 20px; }
+  #status.ok { color: #69f06e; }
+  #presets { width: 100%; min-width: 0; display: flex; gap: 6px; padding: 8px 10px 2px; flex: 0 0 auto; }
+  .presetBtn {
+    flex: 1 1 0; min-width: 0; font-family: inherit; font-size: 12px; font-weight: bold; letter-spacing: 0.5px;
+    background: rgba(16,36,15,0.9); color: #cfe6cf; border: 1px solid #3d6b3d;
+    border-radius: 6px; padding: 12px 2px; cursor: pointer;
+  }
+  .presetBtn:active, .presetBtn.active { background: #1e4d1e; color: #eaffea; border-color: #69f06e; }
+  .presetBtn.power { border-color: #ff9d2e; color: #ffcf87; }
+  #field { width: 100%; min-width: 0; flex: 1 1 auto; position: relative; min-height: 0; }
+  .dock { position: absolute; bottom: 18px; text-align: center; }
+  .dock.left { left: 12px; } .dock.right { right: 12px; }
+  .pad {
+    position: relative; width: min(40vw, 240px); height: min(40vw, 240px);
+    border: 2px solid rgba(105,240,110,0.6); background: rgba(8,16,8,0.55);
+    border-radius: 12px; touch-action: none; overflow: hidden;
+  }
+  .pad .crossH, .pad .crossV { position: absolute; background: #1d331d; pointer-events: none; }
+  .pad .crossH { left: 0; right: 0; top: 50%; height: 1px; }
+  .pad .crossV { top: 0; bottom: 0; left: 50%; width: 1px; }
+  .knob {
+    position: absolute; width: 72px; height: 72px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(63,122,63,0.95), rgba(23,53,26,0.95));
+    border: 2px solid #69f06e; pointer-events: none;
+    left: 50%; top: 50%; transform: translate(-50%,-50%);
+  }
+  .axes { font-size: 11px; color: #7fae7f; margin-top: 5px; letter-spacing: 1px; }
+  #hint {
+    position: absolute; top: 8px; left: 0; right: 0; text-align: center;
+    font-size: 13px; color: #5f7f5f; pointer-events: none; padding: 0 12px;
+  }
+</style>
+</head>
+<body>
+<div id="top">
+  <div class="title">KITE PAD</div>
+  <div class="sub">PHONE CONTROLLER &middot; TV IS THE DISPLAY &middot; SIMULATION</div>
+  <div id="pairRow">
+    <input id="code" maxlength="4" placeholder="CODE" autocomplete="off"
+           autocapitalize="characters" spellcheck="false" inputmode="text">
+    <button id="connectBtn">CONNECT</button>
+  </div>
+  <div id="status">Enter the 4-character code shown on the TV</div>
+</div>
+<div id="presets">
+  <button class="presetBtn" data-preset="HOVER">HOVER</button>
+  <button class="presetBtn" data-preset="CLIMB">CLIMB</button>
+  <button class="presetBtn" data-preset="GLIDE">GLIDE</button>
+  <button class="presetBtn power" data-preset="POWER">FULL PWR</button>
+  <button class="presetBtn" data-preset="DIVE">DIVE</button>
+</div>
+<div id="field">
+  <div id="hint">Left thumb: climb + turn &middot; Right thumb: surge + sway<br>Release a stick and it springs home. Watch the TV.</div>
+  <div class="dock left">
+    <div class="pad" id="padL"><div class="crossH"></div><div class="crossV"></div><div class="knob" id="knobL"></div></div>
+    <div class="axes">CLIMB &middot; YAW</div>
+  </div>
+  <div class="dock right">
+    <div class="pad" id="padR"><div class="crossH"></div><div class="crossV"></div><div class="knob" id="knobR"></div></div>
+    <div class="axes">SURGE &middot; SWAY</div>
+  </div>
+</div>
+<script>
+"use strict";
+/* KITE PAD — handset controller seat (owner correction, Dec 18, 2026:
+   Silk cursor disc only; handset flies, TV displays). Claims the
+   "handset" seat on the house gate relay under the TV's pairing code
+   and streams Mode-2 sticks at 20 Hz. Failsafe lives on the TV:
+   frames stop = sticks centre. */
+var RELAY_URL = (function () {
+  var m = /[?&]relay=([^&]+)/.exec(location.search);
+  return m ? decodeURIComponent(m[1]) : "wss://gate.apex-airsolutions.com/relay";
+})();
+var sticks = { thr: 0, yaw: 0, pitch: 0, roll: 0 };
+var ws = null, paired = false, wantConnect = false, reconnectTimer = null;
+var codeEl = document.getElementById("code");
+var statusEl = document.getElementById("status");
+var btn = document.getElementById("connectBtn");
+
+function setStatus(text, ok) {
+  statusEl.textContent = text;
+  statusEl.className = ok ? "ok" : "";
+}
+function currentCode() {
+  return codeEl.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+function connect() {
+  var code = currentCode();
+  if (code.length !== 4) { setStatus("Code is 4 characters — check the TV"); return; }
+  wantConnect = true;
+  btn.textContent = "DISCONNECT";
+  btn.classList.add("on");
+  setStatus("Connecting to TV " + code + "…");
+  try { ws = new WebSocket(RELAY_URL); } catch (e) { scheduleReconnect(); return; }
+  ws.onopen = function () {
+    ws.send(JSON.stringify({ join: "handset", code: "KITE-" + code }));
+  };
+  ws.onmessage = function (ev) {
+    var msg;
+    try { msg = JSON.parse(ev.data); } catch (e) { return; }
+    if (msg.relay === "waiting") {
+      paired = false;
+      setStatus("Seated — waiting for the TV (is the kite page open?)");
+    } else if (msg.relay === "paired") {
+      paired = true;
+      setStatus("CONNECTED — FLY! Watch the TV", true);
+      if (navigator.vibrate) navigator.vibrate(70);
+      if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(function () {});
+    } else if (msg.relay === "peer-left") {
+      paired = false;
+      setStatus("TV left — waiting for it to come back…");
+    } else if (msg.relay === "error") {
+      paired = false;
+      setStatus("Seat refused: " + (msg.reason || "check the code"));
+    }
+  };
+  ws.onclose = function () {
+    paired = false;
+    if (wantConnect) { setStatus("Link down — reconnecting…"); scheduleReconnect(); }
+  };
+  ws.onerror = function () { try { ws.close(); } catch (e) {} };
+}
+function scheduleReconnect() {
+  if (reconnectTimer) return;
+  reconnectTimer = setTimeout(function () {
+    reconnectTimer = null;
+    if (wantConnect) connect();
+  }, 2500);
+}
+function disconnect() {
+  wantConnect = false;
+  paired = false;
+  btn.textContent = "CONNECT";
+  btn.classList.remove("on");
+  setStatus("Enter the 4-character code shown on the TV");
+  if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+}
+btn.addEventListener("click", function () {
+  if (wantConnect) disconnect(); else connect();
+});
+codeEl.addEventListener("input", function () {
+  codeEl.value = currentCode();
+  if (codeEl.value.length === 4 && !wantConnect) connect();
+});
+codeEl.addEventListener("keydown", function (ev) {
+  if (ev.key === "Enter") connect();
+});
+
+/* stick stream: 20 Hz while the socket is open (paired or waiting —
+   the TV's failsafe keys on frame freshness) */
+setInterval(function () {
+  if (ws && ws.readyState === 1 && paired) {
+    ws.send(JSON.stringify({ kite: 1, sticks: sticks }));
+  }
+}, 50);
+
+document.querySelectorAll(".presetBtn").forEach(function (b) {
+  b.addEventListener("click", function () {
+    document.querySelectorAll(".presetBtn").forEach(function (x) {
+      x.classList.remove("active");
+    });
+    b.classList.add("active");
+    if (ws && ws.readyState === 1 && paired) {
+      ws.send(JSON.stringify({ kite: 1, preset: b.getAttribute("data-preset") }));
+      if (navigator.vibrate) navigator.vibrate(30);
+    } else {
+      setStatus("Not connected yet — enter the TV code first");
+    }
+  });
+});
+
+function wirePad(padId, knobId, xKey, yKey) {
+  var pad = document.getElementById(padId);
+  var knob = document.getElementById(knobId);
+  var activeId = null;
+  function apply(ev) {
+    var rect = pad.getBoundingClientRect();
+    var r = rect.width / 2;
+    var dx = Math.max(-1, Math.min(1, (ev.clientX - rect.left - r) / r));
+    var dy = Math.max(-1, Math.min(1, (ev.clientY - rect.top - r) / r));
+    sticks[xKey] = dx;
+    sticks[yKey] = -dy;
+    knob.style.transform = "translate(" + (dx * r) + "px," + (dy * r) +
+                           "px) translate(-50%,-50%)";
+  }
+  function release() {
+    activeId = null;
+    sticks[xKey] = 0; sticks[yKey] = 0;
+    knob.style.transform = "translate(-50%,-50%)";
+  }
+  pad.addEventListener("pointerdown", function (ev) {
+    activeId = ev.pointerId;
+    pad.setPointerCapture(activeId);
+    apply(ev);
+    ev.preventDefault();
+  });
+  pad.addEventListener("pointermove", function (ev) {
+    if (activeId !== null && ev.pointerId === activeId) apply(ev);
+  });
+  pad.addEventListener("pointerup", function (ev) {
+    if (ev.pointerId === activeId) release();
+  });
+  pad.addEventListener("pointercancel", function (ev) {
+    if (ev.pointerId === activeId) release();
+  });
+}
+wirePad("padL", "knobL", "yaw", "thr");
+wirePad("padR", "knobR", "roll", "pitch");
+
+/* ?code=XXXX prefill + auto-connect (QR / link seat) */
+(function () {
+  var m = /[?&]code=([A-Za-z0-9]{4})/.exec(location.search);
+  if (m) { codeEl.value = m[1].toUpperCase(); connect(); }
+})();
+</script>
+</body>
+</html>

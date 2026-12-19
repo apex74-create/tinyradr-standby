@@ -224,6 +224,38 @@
     border-top: 1px solid #274d27; padding: 8px 10px; max-height: 40vh; overflow-y: auto;
   }
 
+
+  /* ---- TV REMOTE MODE (owner, Dec 18, 2026 — Silk TV: the remote
+     arrows/OK could not fly the touch sticks). Big instructions ride
+     the top of the sky; after the first flight input they shrink to a
+     compact bar so the sky stays clear. ---- */
+  #tvHelp {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    z-index: 9; pointer-events: none; text-align: center;
+    background: rgba(3, 12, 3, 0.92); border: 2px solid #69f06e;
+    border-radius: 10px; padding: 12px 22px; max-width: 94%;
+    color: #eaffea; box-shadow: 0 0 24px rgba(105,240,110,0.35);
+  }
+  #tvHelp .tvTitle { font-size: 30px; font-weight: bold; letter-spacing: 2px; color: #69f06e; }
+  #tvHelp .tvLine { font-size: 23px; line-height: 1.45; margin-top: 4px; }
+  #tvHelp .tvLine b { color: #ffcf87; }
+  #tvHelp.compact { padding: 5px 14px; border-width: 1px; }
+  #tvHelp.compact .tvTitle { display: none; }
+  #tvHelp.compact .tvLine { font-size: 15px; margin-top: 0; }
+  #tvHelp.compact .tvSub { display: none; }
+  #tvFlash {
+    position: absolute; top: 34%; left: 50%; transform: translate(-50%,-50%);
+    z-index: 10; pointer-events: none; text-align: center;
+    font-size: 54px; font-weight: bold; letter-spacing: 3px; color: #ffcf87;
+    text-shadow: 0 0 18px #000, 0 2px 6px #000; opacity: 0;
+    transition: opacity 0.25s ease; white-space: nowrap;
+  }
+  @media (max-width: 760px) {
+    #tvHelp .tvTitle { font-size: 19px; }
+    #tvHelp .tvLine { font-size: 15px; }
+    #tvFlash { font-size: 30px; }
+  }
+
   /* ---- phone aspect: stack; sticks ride in the field's bottom corners ---- */
   @media (max-width: 760px) {
     body { height: auto; min-height: 100vh; overflow-y: auto; overflow-x: hidden; }
@@ -304,6 +336,14 @@
 <div id="stage">
   <div id="skyWrap">
     <canvas id="sky" width="900" height="900"></canvas>
+    <div id="tvHelp">
+      <div class="tvTitle">FLY FROM YOUR PHONE</div>
+      <div class="tvLine">On your phone open <b>tinyradr.com/kitepad</b> &mdash; enter code <b id="tvCode" style="font-size:1.5em;letter-spacing:6px;">----</b></div>
+      <div class="tvLine" id="tvStatus">WAITING FOR PHONE&hellip;</div>
+      <div class="tvLine tvSub">Remote fallback: hold &#9650;&#9660;&#9664;&#9654; to fly &middot; <b>OK</b> = next preset &middot; <b>BACK</b> = hover</div>
+      <div class="tvLine tvSub" id="tvPadLine">Gamepad: left stick climb/turn, right stick surge/sway, A = preset, B = hover</div>
+    </div>
+    <div id="tvFlash"></div>
     <div class="stickDock left">
       <div class="stickPad" id="padL">
         <div class="crossH"></div><div class="crossV"></div><div class="db"></div>
@@ -1906,6 +1946,284 @@ function wireStick(padId, knobId, xKey, yKey) {
 wireStick("padL", "knobL", "yaw", "thr");
 wireStick("padR", "knobR", "roll", "pitch");
 
+
+/* ---------------------------------------------------------------------
+   TV REMOTE MODE (owner order, Dec 18, 2026, 23:04 EST — Silk TV:
+   "yeah that won't work man" on focus-and-OK stick flying). The D-pad
+   flies DIRECTLY, no focus navigation:
+     UP    pitch (surge fwd) + throttle (climb)
+     DOWN  pitch back + throttle down (sink)
+     LEFT  roll sway left + yaw twist left
+     RIGHT roll sway right + yaw twist right
+   Hold = fly (sticks ramp up), release = spring back to centre.
+   A tap still bites: minimum 0.4 s of stick after release.
+   OK / Enter cycles flight presets HOVER -> CLIMB -> GLIDE ->
+   FULL POWER -> DIVE -> HOVER...  BACK / Escape = hover reset.
+   Gamepad if present: Mode-2 sticks, A preset, B hover, D-pad arrows.
+   Everything writes sim.sticks / pressManeuver — the same seats a
+   hand uses; shaping and the lock gate still fly the craft.
+   --------------------------------------------------------------------- */
+var tvKeys = {};                 // ArrowUp/Down/Left/Right -> true while held
+var tvReleaseAt = {};            // key -> performance.now() of last release
+var tvStick = { thr: 0, yaw: 0, pitch: 0, roll: 0 };
+var tvActive = /[?&]tv=1/.test(location.search);
+var tvPresetIdx = 0;
+var TV_PRESETS = [
+  { name: "HOVER",      man: null },
+  { name: "STRAIGHT CLIMB", man: "CLIMB" },
+  { name: "GLIDE PATH", man: "GLIDE" },
+  { name: "FULL POWER", man: "POWER" },
+  { name: "STRAIGHT DIVE", man: "DIVE" }
+];
+var tvFlashTimer = null;
+function tvFlash(text) {
+  var f = document.getElementById("tvFlash");
+  if (!f) return;
+  f.textContent = text;
+  f.style.opacity = "1";
+  if (tvFlashTimer) clearTimeout(tvFlashTimer);
+  tvFlashTimer = setTimeout(function () { f.style.opacity = "0"; }, 1400);
+}
+function tvWake() {
+  if (!tvActive) {
+    tvActive = true;
+    if (document.activeElement && document.activeElement.blur)
+      document.activeElement.blur();
+  }
+  /* help stays big until the phone pairs (pairing code must be read) */
+}
+function tvHoverReset() {
+  tvPresetIdx = 0;
+  sim.maneuver = null; sim.maneuverSig = null;
+  sim.manualPreset = null; sim.manualStickSig = null;
+  tvStick = { thr: 0, yaw: 0, pitch: 0, roll: 0 };
+  sim.sticks = { thr: 0, yaw: 0, pitch: 0, roll: 0 };
+  tvFlash("HOVER");
+}
+function tvCyclePreset() {
+  tvWake();
+  if (show.on) stopShow();
+  tvPresetIdx = (tvPresetIdx + 1) % TV_PRESETS.length;
+  var p = TV_PRESETS[tvPresetIdx];
+  if (!p.man) { tvHoverReset(); return; }
+  if (sim.maneuver !== p.man) pressManeuver(p.man);
+  tvFlash(p.name);
+}
+function tvIsArrow(k) {
+  return k === "ArrowUp" || k === "ArrowDown" ||
+         k === "ArrowLeft" || k === "ArrowRight";
+}
+window.addEventListener("keydown", function (ev) {
+  var k = ev.key;
+  if (tvIsArrow(k)) {
+    ev.preventDefault(); ev.stopPropagation();
+    tvWake();
+    if (show.on) stopShow();
+    tvKeys[k] = true;
+  } else if (k === "Enter" || k === "NumpadEnter" || k === "Select" ||
+             k === " " || k === "MediaPlayPause") {
+    ev.preventDefault(); ev.stopPropagation();
+    if (!ev.repeat) tvCyclePreset();
+  } else if (k === "Escape" || k === "Backspace" || k === "BrowserBack" ||
+             k === "GoBack") {
+    ev.preventDefault(); ev.stopPropagation();
+    tvWake();
+    if (!ev.repeat) tvHoverReset();
+  }
+}, true);
+window.addEventListener("keyup", function (ev) {
+  if (tvIsArrow(ev.key)) {
+    ev.preventDefault(); ev.stopPropagation();
+    tvKeys[ev.key] = false;
+    tvReleaseAt[ev.key] = performance.now();
+  } else if (ev.key === " " || ev.key === "Enter") {
+    ev.preventDefault(); ev.stopPropagation();
+  }
+}, true);
+window.addEventListener("blur", function () { tvKeys = {}; });
+
+/* gamepad: edge-detect A/B, D-pad folds into the arrow seats */
+var tvPadPrev = {};
+window.addEventListener("gamepadconnected", function (ev) {
+  tvWake();
+  var line = document.getElementById("tvPadLine");
+  if (line) line.textContent = "GAMEPAD CONNECTED: " + ev.gamepad.id.slice(0, 40);
+  tvFlash("GAMEPAD READY");
+});
+function tvPadAxis(v) {
+  if (v === undefined || v === null || Math.abs(v) < 0.15) return 0;
+  return Math.max(-1, Math.min(1, v));
+}
+
+/* ---------------------------------------------------------------------
+   HANDSET CONTROLLER (owner correction, Dec 18, 2026, 23:04 EST —
+   Silk cursor disc only, no control: handset is the controller, TV
+   is the display). TV claims the relay's "station" seat under a
+   4-character pairing code shown big on screen; the phone page
+   (tinyradr.com/kitepad) claims "handset" with that code over the
+   house gate relay (wss://gate.apex-airsolutions.com/relay, deployed
+   + verified Dec 11, 2026) and streams stick positions at 20 Hz.
+   Failsafe: no phone frame for 1.5 s = sticks spring to centre.
+   --------------------------------------------------------------------- */
+var RELAY_URL = (function () {
+  var m = /[?&]relay=([^&]+)/.exec(location.search);
+  return m ? decodeURIComponent(m[1]) : "wss://gate.apex-airsolutions.com/relay";
+})();
+var tvPairCode = (function () {
+  var m = /[?&]code=([A-Za-z0-9]{4})/.exec(location.search);
+  if (m) return m[1].toUpperCase();
+  try {
+    var saved = sessionStorage.getItem("kitePairCode");
+    if (saved) return saved;
+  } catch (e) {}
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", code = "";
+  for (var i = 0; i < 4; i++)
+    code += chars[Math.floor(Math.random() * chars.length)];
+  try { sessionStorage.setItem("kitePairCode", code); } catch (e) {}
+  return code;
+})();
+var remoteStick = { thr: 0, yaw: 0, pitch: 0, roll: 0 };
+var remoteLastAt = 0;
+var relayWs = null, relayPaired = false;
+function tvSetStatus(text) {
+  var elx = document.getElementById("tvStatus");
+  if (elx) elx.textContent = text;
+}
+function tvApplyPreset(name) {
+  for (var i = 0; i < TV_PRESETS.length; i++) {
+    if (TV_PRESETS[i].man === name || TV_PRESETS[i].name === name) {
+      tvPresetIdx = i;
+      if (!TV_PRESETS[i].man) { tvHoverReset(); return; }
+      if (show.on) stopShow();
+      if (sim.maneuver !== TV_PRESETS[i].man) pressManeuver(TV_PRESETS[i].man);
+      tvFlash(TV_PRESETS[i].name);
+      return;
+    }
+  }
+}
+function relayConnect() {
+  var codeEl = document.getElementById("tvCode");
+  if (codeEl) codeEl.textContent = tvPairCode;
+  var ws;
+  try { ws = new WebSocket(RELAY_URL); } catch (e) {
+    tvSetStatus("RELAY UNREACHABLE — RETRYING…");
+    setTimeout(relayConnect, 3000); return;
+  }
+  relayWs = ws;
+  ws.onopen = function () {
+    ws.send(JSON.stringify({ join: "station", code: "KITE-" + tvPairCode }));
+  };
+  ws.onmessage = function (ev) {
+    var msg;
+    try { msg = JSON.parse(ev.data); } catch (e) { return; }
+    if (msg.relay === "waiting") {
+      relayPaired = false;
+      tvSetStatus("WAITING FOR PHONE — code " + tvPairCode);
+    } else if (msg.relay === "paired") {
+      relayPaired = true;
+      tvWake();
+      tvSetStatus("PHONE CONNECTED — FLY!  (code " + tvPairCode + ")");
+      tvFlash("PHONE CONNECTED");
+      var h = document.getElementById("tvHelp");
+      if (h) setTimeout(function () { h.classList.add("compact"); }, 4000);
+    } else if (msg.relay === "peer-left") {
+      relayPaired = false;
+      remoteLastAt = 0;
+      var h2 = document.getElementById("tvHelp");
+      if (h2) h2.classList.remove("compact");
+      tvSetStatus("PHONE LEFT — WAITING… code " + tvPairCode);
+      tvFlash("PHONE LEFT");
+    } else if (msg.relay === "error") {
+      /* station seat taken: another TV holds this code — mint a new one */
+      try { sessionStorage.removeItem("kitePairCode"); } catch (e) {}
+      var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", code = "";
+      for (var i = 0; i < 4; i++)
+        code += chars[Math.floor(Math.random() * chars.length)];
+      tvPairCode = code;
+      try { sessionStorage.setItem("kitePairCode", code); } catch (e) {}
+      if (codeEl) codeEl.textContent = code;
+      tvSetStatus("NEW CODE — WAITING FOR PHONE…");
+    } else if (msg.kite === 1) {
+      if (msg.sticks) {
+        ["thr", "yaw", "pitch", "roll"].forEach(function (key) {
+          var v = parseFloat(msg.sticks[key]);
+          remoteStick[key] = isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0;
+        });
+        remoteLastAt = performance.now();
+        if (show.on) stopShow();
+      }
+      if (msg.preset) tvApplyPreset(String(msg.preset));
+    }
+  };
+  ws.onclose = function () {
+    relayPaired = false;
+    remoteLastAt = 0;
+    tvSetStatus("RELAY LINK DOWN — RECONNECTING… code " + tvPairCode);
+    setTimeout(relayConnect, 2500);
+  };
+  ws.onerror = function () { try { ws.close(); } catch (e) {} };
+}
+relayConnect();
+
+function pollTvInput(dt) {
+  var now = performance.now();
+  function held(k) {
+    return !!tvKeys[k] || (tvReleaseAt[k] && now - tvReleaseAt[k] < 400);
+  }
+  var tgt = { thr: 0, yaw: 0, pitch: 0, roll: 0 };
+  if (held("ArrowUp"))    { tgt.pitch += 0.9; tgt.thr += 0.65; }
+  if (held("ArrowDown"))  { tgt.pitch -= 0.9; tgt.thr -= 0.65; }
+  if (held("ArrowLeft"))  { tgt.roll -= 0.8;  tgt.yaw -= 0.8; }
+  if (held("ArrowRight")) { tgt.roll += 0.8;  tgt.yaw += 0.8; }
+
+  var pad = null;
+  if (navigator.getGamepads) {
+    var pads = navigator.getGamepads();
+    for (var i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { pad = pads[i]; break; }
+  }
+  if (pad) {
+    var ax = pad.axes || [], bt = pad.buttons || [];
+    var gYaw = tvPadAxis(ax[0]), gThr = -tvPadAxis(ax[1]);
+    var gRoll = tvPadAxis(ax[2]), gPitch = -tvPadAxis(ax[3]);
+    if (bt[14] && bt[14].pressed) { gRoll -= 0.8; gYaw -= 0.8; }
+    if (bt[15] && bt[15].pressed) { gRoll += 0.8; gYaw += 0.8; }
+    if (bt[12] && bt[12].pressed) { gPitch += 0.9; gThr += 0.65; }
+    if (bt[13] && bt[13].pressed) { gPitch -= 0.9; gThr -= 0.65; }
+    function merge(key, v) { if (Math.abs(v) > Math.abs(tgt[key])) tgt[key] = v; }
+    merge("yaw", gYaw); merge("thr", gThr); merge("roll", gRoll); merge("pitch", gPitch);
+    var aNow = !!(bt[0] && bt[0].pressed), bNow = !!(bt[1] && bt[1].pressed);
+    if (aNow && !tvPadPrev.a) tvCyclePreset();
+    if (bNow && !tvPadPrev.b) { tvWake(); tvHoverReset(); }
+    tvPadPrev.a = aNow; tvPadPrev.b = bNow;
+    if (gYaw || gThr || gRoll || gPitch) { tvWake(); if (show.on) stopShow(); }
+  }
+
+  var remoteFresh = remoteLastAt && (now - remoteLastAt < 1500);
+  if (remoteFresh) {
+    ["thr", "yaw", "pitch", "roll"].forEach(function (key) {
+      if (Math.abs(remoteStick[key]) > Math.abs(tgt[key]))
+        tgt[key] = remoteStick[key];
+    });
+  }
+  var anyTgt = tgt.thr || tgt.yaw || tgt.pitch || tgt.roll;
+  var anyCur = Math.abs(tvStick.thr) > 0.01 || Math.abs(tvStick.yaw) > 0.01 ||
+               Math.abs(tvStick.pitch) > 0.01 || Math.abs(tvStick.roll) > 0.01;
+  if (!anyTgt && !anyCur) return;      // touch/show seats untouched
+  var rate = remoteFresh ? 10.0 : (anyTgt ? 3.2 : 2.6);  // phone sticks track tight
+  ["thr", "yaw", "pitch", "roll"].forEach(function (key) {
+    var d = tgt[key] - tvStick[key];
+    var step = rate * dt;
+    tvStick[key] += Math.max(-step, Math.min(step, d));
+    if (!tgt[key] && Math.abs(tvStick[key]) < 0.02) tvStick[key] = 0;
+  });
+  sim.sticks = { thr: tvStick.thr, yaw: tvStick.yaw,
+                 pitch: tvStick.pitch, roll: tvStick.roll };
+  /* knobs show the remote's sticks (left: yaw/thr, right: roll/pitch) */
+  if (knobAnims[0]) { knobAnims[0].tx = tvStick.yaw * 60; knobAnims[0].ty = -tvStick.thr * 60; }
+  if (knobAnims[1]) { knobAnims[1].tx = tvStick.roll * 60; knobAnims[1].ty = -tvStick.pitch * 60; }
+}
+if (tvActive) tvWake();
+
 /* ---------------------------------------------------------------------
    MAIN LOOP
    --------------------------------------------------------------------- */
@@ -1922,6 +2240,7 @@ function frame(ts) {
     /* fixed-step sim (1/120 s) from an accumulator + an interpolated
        render state: continuous motion at any refresh rate. The bench
        drives stepSim itself and never sees this layer. */
+    pollTvInput(dt);
     if (!prevSnap) prevSnap = snapshotSim();
     simAcc += dt;
     var guard = 0;
