@@ -1,0 +1,2511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>KITE FLIGHT CONTROL — Mock Transmission</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #070a07; color: #cfe6cf; height: 100%; overflow-x: hidden; }
+  body {
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    height: 100vh; overflow: hidden; width: 100%; max-width: 100vw;
+    display: flex; flex-direction: column;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ---- standing honesty banner ---- */
+  #banner {
+    background: #2a1503; border-bottom: 2px solid #ff9d2e;
+    color: #ffb85c; text-align: center;
+    padding: 4px 8px 3px 8px; flex: 0 0 auto;
+  }
+  #banner .big {
+    font-size: 13.5px; font-weight: bold; letter-spacing: 1.5px; color: #ffcf87;
+  }
+  #banner .small { font-size: 10px; letter-spacing: 0.5px; margin-top: 1px; }
+
+  /* ---- main stage ---- */
+  #stage {
+    flex: 1 1 auto; display: flex; flex-direction: row;
+    gap: 6px; padding: 6px; min-height: 0;
+  }
+  #skyWrap {
+    flex: 1 1 auto; position: relative; min-width: 0; overflow: hidden;
+    border: 1px solid #274d27; background: #0a120a;
+  }
+  #sky { display: block; width: 100%; height: 100%; }
+  #sentenceBar {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: rgba(4, 10, 4, 0.88); border-top: 1px solid #274d27;
+    color: #9fe870; font-size: 11.5px; padding: 4px 8px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #sentenceBar b { color: #e8ffe0; }
+
+  /* ---- readout panel — SQUASHED (owner fix, Dec 15, 2026): the
+     metrics are flight data and stay, but they ride as a compact
+     strip now, not a wall — tighter type, tighter rows, narrower
+     panel, so the sky owns the screen while flying ---- */
+  #panel {
+    flex: 0 0 216px; display: flex; flex-direction: column; gap: 6px;
+    overflow-y: auto; min-height: 0; scrollbar-gutter: stable;
+  }
+  .box {
+    border: 1px solid #274d27; background: #0a120a; padding: 5px 7px;
+    min-width: 0;
+  }
+  .box h2 {
+    font-size: 9.5px; letter-spacing: 1.5px; color: #7fae7f;
+    border-bottom: 1px solid #1d331d; padding-bottom: 2px; margin-bottom: 3px;
+  }
+  .row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 11px; padding: 0.5px 0;
+  }
+  .row .k { color: #8fae8f; }
+  .row .v { color: #eaffea; font-weight: bold; }
+  .row .v.warn { color: #ffb85c; }
+  .row .v.bad { color: #ff7a6b; }
+  .tipRow { border-bottom: 1px dashed #1d331d; padding: 1.5px 0; }
+  .tipRow:last-child { border-bottom: none; }
+  .tipName { font-size: 10.5px; color: #eaffea; font-weight: bold; letter-spacing: 1px; }
+  .tipState { float: right; font-size: 10.5px; font-weight: bold; }
+  .stLOCKED { color: #69f06e; }
+  .stMID { color: #ffb85c; }
+  .stFAULT { color: #ff7a6b; }
+  .tipNums { font-size: 9.5px; color: #8fae8f; margin-top: 1px; }
+  .barOuter {
+    height: 5px; background: #12240f; border: 1px solid #274d27; margin: 1px 0 3px 0;
+  }
+  .barInner {
+    height: 100%; background: #69f06e; width: 100%;
+    transform: scaleX(0); transform-origin: left center;
+  }
+  .barLabel { display: flex; justify-content: space-between; font-size: 9.5px; color: #8fae8f; }
+  .barLabel .bv { color: #eaffea; }
+
+  /* ---- control deck (seats + DJ; the sticks live in the sky field) ---- */
+  #deck {
+    flex: 0 0 auto; display: flex; flex-direction: row; align-items: stretch;
+    flex-wrap: wrap; gap: 6px; padding: 0 6px 6px 6px; max-width: 100%;
+  }
+  /* sticks docked low in the sky field's bottom corners, translucent over
+     the field — the craft and its vector turn stay clear above/between them */
+  .stickDock {
+    position: absolute; bottom: 42px; z-index: 5; text-align: center;
+    pointer-events: none;
+  }
+  .stickDock.left { left: 10px; }
+  .stickDock.right { right: 10px; }
+  .stickPad {
+    position: relative; width: 136px; height: 136px; margin: 0 auto;
+    border: 1px solid rgba(105, 240, 110, 0.55); background: rgba(8, 16, 8, 0.52);
+    border-radius: 6px; touch-action: none; cursor: pointer; overflow: hidden;
+    pointer-events: auto;
+  }
+  .stickPad .crossH, .stickPad .crossV {
+    position: absolute; background: #1d331d; pointer-events: none;
+  }
+  .stickPad .crossH { left: 0; right: 0; top: 50%; height: 1px; }
+  .stickPad .crossV { top: 0; bottom: 0; left: 50%; width: 1px; }
+  .stickPad .db {
+    position: absolute; border: 1px dashed #2c522c; border-radius: 50%;
+    pointer-events: none;
+  }
+  .knob {
+    position: absolute; width: 46px; height: 46px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(63, 122, 63, 0.92), rgba(23, 53, 26, 0.92));
+    border: 2px solid #69f06e; pointer-events: none;
+    left: 50%; top: 50%; transform: translate(-50%, -50%);
+  }
+  .stickLabel {
+    position: absolute; left: 0; right: 0; bottom: 3px; margin: 0;
+    font-size: 9.5px; letter-spacing: 1.5px; color: #9fd89f; pointer-events: none;
+    text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, 0.9);
+  }
+  .stickAxes { font-size: 10.5px; color: #7fae7f; text-shadow: 0 1px 3px #000; }
+
+  /* ---- maneuver seats: beside the sticks, centred low in the field ---- */
+  #maneuverDock {
+    position: absolute; bottom: 42px; left: 50%; transform: translateX(-50%);
+    z-index: 5; display: flex; flex-direction: column; gap: 6px;
+    text-align: center; pointer-events: none;
+  }
+  .manBtn {
+    font-family: inherit; font-size: 11.5px; letter-spacing: 1px; line-height: 1.3;
+    background: rgba(16, 36, 15, 0.85); color: #cfe6cf; border: 1px solid #3d6b3d;
+    padding: 7px 10px; cursor: pointer; border-radius: 4px; min-width: 124px;
+    pointer-events: auto; text-shadow: 0 1px 3px #000;
+  }
+  .manBtn:active { background: #1d3d1a; }
+  .manBtn.active {
+    background: #1e4d1e; color: #eaffea; border-color: #69f06e;
+    box-shadow: 0 0 8px rgba(105, 240, 110, 0.35);
+  }
+  .manBtn.power { border-color: #ff9d2e; color: #ffcf87; }
+  .manBtn.power.active {
+    background: #4d2a05; color: #ffe9c4; border-color: #ffb85c;
+    box-shadow: 0 0 8px rgba(255, 157, 46, 0.4);
+  }
+
+  #presetBox {
+    flex: 1 1 auto; border: 1px solid #274d27; background: #0a120a;
+    padding: 5px 7px; display: flex; flex-direction: column;
+  }
+  #presetBox h2 {
+    font-size: 9.5px; letter-spacing: 1.5px; color: #7fae7f;
+    border-bottom: 1px solid #1d331d; padding-bottom: 2px; margin-bottom: 5px;
+  }
+  #presetGrid { display: flex; flex-wrap: wrap; gap: 5px; }
+  .presetBtn {
+    font-family: inherit; font-size: 11px; letter-spacing: 1px;
+    background: #10240f; color: #cfe6cf; border: 1px solid #3d6b3d;
+    padding: 6px 8px; cursor: pointer; border-radius: 4px;
+  }
+  .presetBtn:active { background: #1d3d1a; }
+  .presetBtn.active {
+    background: #1e4d1e; color: #eaffea; border-color: #69f06e;
+    box-shadow: 0 0 8px rgba(105, 240, 110, 0.35);
+  }
+  .presetBtn.pending { border-color: #ffb85c; color: #ffb85c; }
+  #lockLine { margin-top: auto; padding-top: 5px; font-size: 10.5px; color: #8fae8f; }
+  #lockLine b { color: #eaffea; }
+
+  /* ---- show mode / DJ seat ---- */
+  #showRow {
+    margin-top: 5px; border-top: 1px solid #1d331d; padding-top: 5px;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  #showBtn {
+    font-family: inherit; font-size: 11px; letter-spacing: 1px;
+    background: #2a1503; color: #ffb85c; border: 1px solid #ff9d2e;
+    padding: 6px 9px; cursor: pointer; border-radius: 4px;
+  }
+  #showBtn.on { background: #4d2a05; color: #ffcf87; box-shadow: 0 0 10px rgba(255, 157, 46, 0.4); }
+  #trailBtn {
+    font-family: inherit; font-size: 11px; letter-spacing: 1px;
+    background: #10240f; color: #cfe6cf; border: 1px solid #3d6b3d;
+    padding: 6px 9px; cursor: pointer; border-radius: 4px;
+  }
+  #trailBtn:active { background: #1d3d1a; }
+  #camBtn {
+    font-family: inherit; font-size: 11px; letter-spacing: 1px;
+    background: #10240f; color: #cfe6cf; border: 1px solid #3d6b3d;
+    padding: 6px 9px; cursor: pointer; border-radius: 4px;
+  }
+  #camBtn:active { background: #1d3d1a; }
+  #camBtn.chase { background: #1e4d1e; color: #eaffea; border-color: #69f06e;
+    box-shadow: 0 0 8px rgba(105, 240, 110, 0.35); }
+  #beatLamp {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #3a2408; border: 1px solid #ff9d2e;
+  }
+  #patternName { font-size: 10.5px; color: #ffcf87; letter-spacing: 1px; }
+  #djBox {
+    flex: 1 1 auto; border: 1px solid #274d27; background: #0a120a;
+    padding: 5px 7px; min-width: 210px;
+  }
+  #djBox h2 {
+    font-size: 9.5px; letter-spacing: 1.5px; color: #7fae7f;
+    border-bottom: 1px solid #1d331d; padding-bottom: 2px; margin-bottom: 3px;
+  }
+  .djRow { display: flex; align-items: center; gap: 6px; padding: 1px 0; }
+  .djRow label { flex: 0 0 48px; font-size: 9.5px; letter-spacing: 1px; color: #8fae8f; }
+  .djRow .djVal { flex: 0 0 30px; font-size: 9.5px; color: #eaffea; text-align: right; }
+  .djRow input[type="range"] {
+    flex: 1 1 auto; accent-color: #69f06e; height: 16px; background: transparent;
+  }
+  #djNote { font-size: 9.5px; color: #5f7f5f; margin-top: 3px; line-height: 1.35; }
+
+  #testReport {
+    display: none; white-space: pre-wrap; font-size: 11px; color: #9fe870;
+    border-top: 1px solid #274d27; padding: 8px 10px; max-height: 40vh; overflow-y: auto;
+  }
+
+  /* ---- phone aspect: stack; sticks ride in the field's bottom corners ---- */
+  @media (max-width: 760px) {
+    body { height: auto; min-height: 100vh; overflow-y: auto; overflow-x: hidden; }
+    #stage { flex-direction: column; padding: 8px; gap: 8px; width: 100%; max-width: 100vw; }
+    #skyWrap { flex: 1 1 auto; min-height: 400px; width: 100%; }
+    .stickDock { bottom: 40px; }
+    .stickDock.left { left: 6px; }
+    .stickDock.right { right: 6px; }
+    #maneuverDock { bottom: 40px; }
+    .manBtn { min-width: 108px; font-size: 10.5px; padding: 6px 8px; }
+    .stickPad { width: 104px; height: 104px; }
+    .stickAxes { display: none; }
+    #panel { flex: 0 0 auto; flex-direction: row; flex-wrap: wrap; overflow-y: visible;
+             width: 100%; min-width: 0; }
+    .row { font-size: 10.5px; }
+    #panel .box { flex: 1 1 104px; max-width: 100%; }
+    #deck { flex-direction: column; flex-wrap: nowrap; padding: 0 8px 8px 8px; gap: 8px; width: 100%; }
+    #presetBox { flex: 1 1 auto; min-width: 0; }
+    #djBox { flex: 1 1 auto; min-width: 0; }
+    #banner .big { font-size: 14px; }
+  }
+  /* ---- narrow handsets (~360 px): docks shrink, nothing leaves the screen ---- */
+  @media (max-width: 400px) {
+    .stickPad { width: 96px; height: 96px; }
+    .knob { width: 38px; height: 38px; }
+    .stickLabel { font-size: 9px; }
+    .manBtn { min-width: 98px; font-size: 10px; }
+    #sentenceBar { font-size: 11.5px; }
+  }
+
+  /* ---- XOA — the landscape flight layout (owner's word, Dec 15, 2026):
+     turn the device sideways and the face becomes a controller: sticks
+     in the bottom corners, the maneuver seats split across the top
+     corners (CLIMB + DIVE left, GLIDE + FULL POWER right), the
+     squished metrics ride as one slim column on the right, and the
+     middle of the sky stays clear to fly in. The configuration / DJ
+     deck is a portrait seat — it steps off the flight screen in
+     landscape and returns when the device turns back. Nothing is
+     removed; this is presentation only. ---- */
+  @media (orientation: landscape) and (max-height: 520px) {
+    body { height: 100vh; overflow: hidden; }
+    #banner { padding: 2px 8px; }
+    #banner .big { font-size: 12px; }
+    #banner .small { display: none; }
+    #stage { flex-direction: row; padding: 5px; gap: 5px; }
+    #skyWrap { min-height: 0; }
+    #panel {
+      flex: 0 0 178px; flex-direction: column; flex-wrap: nowrap;
+      overflow-y: auto; width: auto; min-width: 0; gap: 5px;
+    }
+    #panel .box { flex: 0 0 auto; width: 100%; max-width: none; }
+    #panel .row { font-size: 10px; }
+    #deck { display: none; }
+    .stickDock { bottom: 32px; }
+    .stickDock.left { left: 8px; }
+    .stickDock.right { right: 8px; }
+    .stickPad { width: 92px; height: 92px; }
+    .knob { width: 36px; height: 36px; }
+    .stickLabel { font-size: 8.5px; }
+    .stickAxes { display: none; }
+    #maneuverDock {
+      top: 6px; bottom: auto; left: 8px; right: 56px; transform: none;
+      flex-direction: row; justify-content: flex-start; gap: 6px;
+    }
+    .manBtn { min-width: 0; font-size: 10px; padding: 5px 8px; }
+    #mb_DIVE { margin-right: auto; }
+    #sentenceBar { font-size: 10.5px; padding: 3px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="banner">
+  <div class="big">SIMULATION &mdash; MOCK TRANSMISSION &mdash; PLAN NOT FILED</div>
+  <div class="small">This surface flies the model, not a real craft. No radio link is made or claimed. Lock first, then vector.</div>
+</div>
+
+<div id="stage">
+  <div id="skyWrap">
+    <canvas id="sky" width="900" height="900"></canvas>
+    <div class="stickDock left">
+      <div class="stickPad" id="padL">
+        <div class="crossH"></div><div class="crossV"></div><div class="db"></div>
+        <div class="stickLabel">LEFT STICK</div>
+        <div class="knob" id="knobL"></div>
+      </div>
+      <div class="stickAxes">UP/DN CLIMB &middot; L/R YAW TWIST</div>
+    </div>
+    <div class="stickDock right">
+      <div class="stickPad" id="padR">
+        <div class="crossH"></div><div class="crossV"></div><div class="db"></div>
+        <div class="stickLabel">RIGHT STICK</div>
+        <div class="knob" id="knobR"></div>
+      </div>
+      <div class="stickAxes">UP/DN SURGE &middot; L/R SWAY</div>
+    </div>
+    <div id="maneuverDock">
+      <button class="manBtn" id="mb_CLIMB" title="On its end, up the column in a spiral — the travel axis does the lifting">STRAIGHT CLIMB</button>
+      <button class="manBtn" id="mb_DIVE" title="Pitch held, straight down through the middle of the column — pulls out into the glide on its own">STRAIGHT DIVE</button>
+      <button class="manBtn" id="mb_GLIDE" title="Power off, riding the panel — the flat triangle's own glide">GLIDE PATH</button>
+      <button class="manBtn power" id="mb_POWER" title="Throttle up — maximum thrust on the travel axis, the 11.5-to-1 punch">FULL POWER</button>
+    </div>
+    <div id="sentenceBar">SHAPED COMMAND: <b id="sentenceText">hold: calm hover, panel level, heading held</b></div>
+  </div>
+
+  <div id="panel">
+    <div class="box">
+      <h2>FLIGHT</h2>
+      <div class="row"><span class="k">PRESET</span><span class="v" id="rPreset">HOVER</span></div>
+      <div class="row"><span class="k">ALTITUDE</span><span class="v" id="rAlt">12.0 m</span></div>
+      <div class="row"><span class="k">HEADING</span><span class="v" id="rHdg">000&deg;</span></div>
+      <div class="row"><span class="k">SPEED</span><span class="v" id="rSpd">0.0 m/s</span></div>
+      <div class="row"><span class="k">TRAVEL AZ</span><span class="v" id="rAz">&mdash;</span></div>
+      <div class="row"><span class="k">CLIMB</span><span class="v" id="rClimb">0.0 m/s</span></div>
+      <div class="row"><span class="k">YAW RATE</span><span class="v" id="rYaw">0&deg;/s</span></div>
+      <div class="row"><span class="k">THRUST SCALE</span><span class="v" id="rScale">1.00</span></div>
+      <div class="row"><span class="k">LOCK</span><span class="v" id="rLock">ALL LOCKED</span></div>
+      <div class="row"><span class="k">CAMERA</span><span class="v" id="rCam">STATION</span></div>
+    </div>
+
+    <div class="box">
+      <h2>TIP SOCKETS &mdash; LOCK STATE</h2>
+      <div id="tipList"></div>
+    </div>
+
+    <div class="box">
+      <h2>HOVER-WEIGHT ALLOCATION (N)</h2>
+      <div id="thrustBars"></div>
+      <div class="row"><span class="k">NET FORCE Z</span><span class="v" id="rNetZ">&mdash;</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="deck">
+  <div id="presetBox">
+    <h2>CONFIGURATION SEATS &mdash; LOCK-GATED</h2>
+    <div id="presetGrid"></div>
+    <div id="lockLine">Lock sequence: <b>LOCKED &rarr; RELEASED &rarr; SLEWING &rarr; SEATING &rarr; SNAP_LOCK &rarr; PURCHASE_CHECK &rarr; LOCKED</b> &middot; thrust capped at <b>0.55</b> while any tip is out of lock.</div>
+    <div id="showRow">
+      <button id="showBtn">SHOW MODE: OFF</button>
+      <button id="trailBtn">CLEAR TRAIL</button>
+      <button id="camBtn">CAMERA: STATION</button>
+      <div id="beatLamp"></div>
+      <span id="patternName">PATTERN: &mdash;</span>
+    </div>
+  </div>
+
+  <div id="djBox">
+    <h2>DJ MODULATION &mdash; SHAPE, NOT MOTORS</h2>
+    <div class="djRow"><label>SPREAD</label><input type="range" id="djSpread" min="0" max="100" value="70"><span class="djVal" id="djSpreadV">70</span></div>
+    <div class="djRow"><label>SPIN</label><input type="range" id="djSpin" min="0" max="100" value="50"><span class="djVal" id="djSpinV">50</span></div>
+    <div class="djRow"><label>ENERGY</label><input type="range" id="djEnergy" min="0" max="100" value="60"><span class="djVal" id="djEnergyV">60</span></div>
+    <div class="djRow"><label>WAVE</label><input type="range" id="djWave" min="0" max="100" value="50"><span class="djVal" id="djWaveV">50</span></div>
+    <div id="djNote">Music: original synthesized techno, generated in this page &mdash; 151 BPM, no samples, no licensed track. The DJ seat bends the pattern's shape; the sticks and the lock gate still fly the craft. Echo craft are renderer-drawn companions. Grabbing a stick stops the show.</div>
+  </div>
+</div>
+
+<pre id="testReport"></pre>
+
+<script>
+"use strict";
+/* =====================================================================
+   KITE FLIGHT CONTROL SURFACE — the portal cut of the full package.
+   Flight-logic numbers are ported, not re-derived. Provenance per block.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   PORTED from kite_geometry.py (package code, Dec 14, 2026):
+   vertices, vertex azimuths, the seven named configuration presets,
+   and the ridge-regularised allocator. The AIRFRAME constants (mass,
+   size, thrust maxima) were re-seated Dec 15, 2026 on the owner's
+   369 frame — 0.369 m corner to corner, 249 g all-up, thrust-to-
+   weight 11.5:1 (HANDLING-RUN-369.md, same folder). The presets, the
+   allocator and everything below the constants keep the package's
+   numbers.
+   --------------------------------------------------------------------- */
+var MASS_KG = 0.249;                     // the 369 frame: 249 g all-up (owner-settled Dec 15, 2026)
+var GRAVITY = 9.81;
+var WEIGHT_N = MASS_KG * GRAVITY;        // 2.44 N
+var CIRCUMRADIUS_M = 0.1845;             // 0.369 m corner to corner (owner-settled Dec 15, 2026)
+var TIP_MAX_THRUST_N = 6.24;
+var CENTER_MAX_THRUST_N = 4.68;
+var THRUST_TO_WEIGHT = 11.5;             // the 369's power step: the maxima sum 28.08 N vs 2.44 N of weight
+var RELOCK_THRUST_SCALE = 0.55;          // thrust cap while any tip is out of lock
+
+var VERTICES = {                          // body FRD metres, nose forward
+  "nose":      [ 0.1845,  0.0000],
+  "aft_right": [-0.0923,  0.1598],
+  "aft_left":  [-0.0923, -0.1598]
+};
+var TIP_NAMES = ["nose", "aft_right", "aft_left"];
+
+function pyMod(a, n) { return ((a % n) + n) % n; }   // Python % semantics
+function deg2rad(d) { return d * Math.PI / 180.0; }
+
+var VERTEX_AZIMUTH = {};
+TIP_NAMES.forEach(function (n) {
+  VERTEX_AZIMUTH[n] = pyMod(Math.atan2(VERTICES[n][1], VERTICES[n][0]) * 180.0 / Math.PI, 360.0);
+});
+
+function tipThrustDir(tiltDeg, azimuthDeg) {          // TipMount.thrust_dir
+  var t = deg2rad(tiltDeg), a = deg2rad(azimuthDeg);
+  return [Math.sin(t) * Math.cos(a), Math.sin(t) * Math.sin(a), -Math.cos(t)];
+}
+
+/* Corner-to-corner preset, computed exactly as _corner_to_corner():
+   each tip points along the wing edge toward the next vertex. */
+function cornerToCornerTips() {
+  var order = ["nose", "aft_left", "aft_right"];
+  var tips = {};
+  for (var i = 0; i < order.length; i++) {
+    var name = order[i], nxt = order[(i + 1) % 3];
+    var x0 = VERTICES[name][0], y0 = VERTICES[name][1];
+    var x1 = VERTICES[nxt][0],  y1 = VERTICES[nxt][1];
+    tips[name] = [90.0, pyMod(Math.atan2(y1 - y0, x1 - x0) * 180.0 / Math.PI, 360.0)];
+  }
+  return tips;
+}
+
+var CONFIGURATIONS = {
+  "HOVER": {
+    what: "All tips straight up, center pair sharing — straight uplift.",
+    tips: { "nose": [0.0, 0.0], "aft_right": [0.0, 0.0], "aft_left": [0.0, 0.0] }
+  },
+  "DELTA": {
+    what: "Nose tip pulling forward, aft pair pushing (bench tilt 68).",
+    tips: { "nose": [68.0, 0.0], "aft_right": [68.0, 180.0], "aft_left": [68.0, 180.0] }
+  },
+  "TWIST_HOVER": {
+    what: "Tips up, canted tangentially — the plane held rotated in the hover.",
+    tips: { "nose": [25.0, 90.0], "aft_right": [25.0, 210.0], "aft_left": [25.0, 330.0] }
+  },
+  "VECTOR_115": {
+    what: "The radical vector change, locked: tilt 60, azimuth +40 at every tip.",
+    tips: { "nose": [60.0, 40.0], "aft_right": [60.0, 40.0], "aft_left": [60.0, 40.0] }
+  },
+  "RISING_SLOW_SPIN": {
+    what: "All leaned the same way (tilt 72, azimuth = vertex azimuth + 115): a rising slow spin.",
+    tips: {
+      "nose":      [72.0, pyMod(VERTEX_AZIMUTH["nose"] + 115.0, 360.0)],
+      "aft_right": [72.0, pyMod(VERTEX_AZIMUTH["aft_right"] + 115.0, 360.0)],
+      "aft_left":  [72.0, pyMod(VERTEX_AZIMUTH["aft_left"] + 115.0, 360.0)]
+    }
+  },
+  "CORNER_TO_CORNER": {
+    what: "Tips in the wing plane, each pointing along its edge at the next vertex.",
+    tips: cornerToCornerTips()
+  },
+  "ALL_DOWN": {
+    what: "The -Z reach: every tip swung through to thrust straight down.",
+    tips: { "nose": [180.0, 0.0], "aft_right": [180.0, 0.0], "aft_left": [180.0, 0.0] }
+  }
+};
+var PRESET_ORDER = ["HOVER", "DELTA", "TWIST_HOVER", "VECTOR_115",
+                    "RISING_SLOW_SPIN", "CORNER_TO_CORNER", "ALL_DOWN"];
+
+/* --- allocator: direct port of allocate() / _solve_linear() --------- */
+function solveLinear(mat, vec) {
+  var n = vec.length, i, r, c, col;
+  var aug = [];
+  for (i = 0; i < n; i++) { aug.push(mat[i].slice()); aug[i].push(vec[i]); }
+  for (col = 0; col < n; col++) {
+    var piv = col;
+    for (r = col; r < n; r++) { if (Math.abs(aug[r][col]) > Math.abs(aug[piv][col])) piv = r; }
+    var tmp = aug[col]; aug[col] = aug[piv]; aug[piv] = tmp;
+    var d = aug[col][col];
+    if (Math.abs(d) < 1e-12) continue;
+    for (r = 0; r < n; r++) {
+      if (r !== col && Math.abs(aug[r][col]) > 0.0) {
+        var factor = aug[r][col] / d;
+        for (c = col; c < n + 1; c++) aug[r][c] -= factor * aug[col][c];
+      }
+    }
+  }
+  var out = [];
+  for (i = 0; i < n; i++) out.push(Math.abs(aug[i][i]) > 1e-12 ? aug[i][n] / aug[i][i] : 0.0);
+  return out;
+}
+
+function geometryThrustDirs(tips) {
+  var dirs = TIP_NAMES.map(function (n) { return tipThrustDir(tips[n].tilt, tips[n].azimuth); });
+  dirs.push([0.0, 0.0, -1.0]);   // center top (CCW), fixed up
+  dirs.push([0.0, 0.0, -1.0]);   // center bottom (CW, counter-rotating)
+  return dirs;
+}
+
+function allocate(tips, forceBody) {
+  var dirs = geometryThrustDirs(tips);
+  var maxThrusts = [TIP_MAX_THRUST_N, TIP_MAX_THRUST_N, TIP_MAX_THRUST_N,
+                    CENTER_MAX_THRUST_N, CENTER_MAX_THRUST_N];
+  var need = Math.sqrt(forceBody[0] * forceBody[0] + forceBody[1] * forceBody[1] +
+                       forceBody[2] * forceBody[2]);
+  var prior = [need / 5.0, need / 5.0, need / 5.0, need / 5.0, need / 5.0];
+  var lam = 0.02 * Math.max(need, 1.0);
+  var thrust = [0.0, 0.0, 0.0, 0.0, 0.0];
+  var pinned = {};                       // index -> fixed thrust
+  var free = [0, 1, 2, 3, 4];
+  for (var round = 0; round < 6; round++) {
+    if (free.length === 0) break;
+    var residual = [0, 0, 0], k, i2, j2;
+    for (k = 0; k < 3; k++) {
+      var s = forceBody[k];
+      for (var p in pinned) s -= pinned[p] * dirs[p][k];
+      residual[k] = s;
+    }
+    var m = free.length, mat = [], rhs = [];
+    for (i2 = 0; i2 < m; i2++) {
+      mat.push([]);
+      for (j2 = 0; j2 < m; j2++) {
+        var g = 0;
+        for (k = 0; k < 3; k++) g += dirs[free[i2]][k] * dirs[free[j2]][k];
+        mat[i2].push(g + (i2 === j2 ? lam : 0.0));
+      }
+      var rv = 0;
+      for (k = 0; k < 3; k++) rv += dirs[free[i2]][k] * residual[k];
+      rhs.push(rv + lam * prior[free[i2]]);
+    }
+    var sol = solveLinear(mat, rhs);
+    var stillFree = [], changed = false;
+    for (var idx = 0; idx < free.length; idx++) {
+      var fi = free[idx], v = sol[idx];
+      if (v < 0.0) { pinned[fi] = 0.0; changed = true; }
+      else if (v > maxThrusts[fi]) { pinned[fi] = maxThrusts[fi]; changed = true; }
+      else { thrust[fi] = v; stillFree.push(fi); }
+    }
+    free = stillFree;
+    if (!changed) break;
+  }
+  for (var p2 in pinned) thrust[p2] = pinned[p2];
+  return thrust;
+}
+
+function achievedForce(tips, thrust) {
+  var dirs = geometryThrustDirs(tips);
+  var out = [0, 0, 0];
+  for (var i = 0; i < 5; i++)
+    for (var k = 0; k < 3; k++) out[k] += thrust[i] * dirs[i][k];
+  return out;
+}
+/* ---------------------------------------------------------------------
+   PORTED from node_controller.py: the per-tip lock state machine.
+   States named exactly as in the Python. Rates and the side-force
+   purchase band are the Python's reference values, unchanged.
+   --------------------------------------------------------------------- */
+var TILT_RATE_DPS = 160.0;               // node_controller.py
+var AZIMUTH_RATE_DPS = 200.0;            // node_controller.py
+var SIDE_FORCE_MIN_RATIO = 0.18;         // purchase: side force >= 18% of tip thrust
+var SIDE_FORCE_COEFF = 0.26;             // the mount's modeled side-force ratio
+
+function moveToward(cur, target, maxStep) {
+  if (Math.abs(target - cur) <= maxStep) return target;
+  return cur + Math.sign(target - cur) * maxStep;
+}
+
+function TipLockMachine(mount) {
+  this.mount = mount;                    // live {tilt, azimuth} object, shared with geometry
+  this.state = "LOCKED";
+  this.target = [mount.tilt, mount.azimuth];
+  this.seatAttempts = 0;
+  this.log = [];                         // [from, to] transitions
+}
+TipLockMachine.prototype._go = function (newState) {
+  this.log.push([this.state, newState]);
+  this.state = newState;
+};
+TipLockMachine.prototype.request = function (tiltDeg, azimuthDeg) {
+  if (this.state !== "LOCKED") return false;
+  if (Math.abs(tiltDeg - this.mount.tilt) < 1e-6 &&
+      Math.abs(pyMod(azimuthDeg, 360.0) - this.mount.azimuth) < 1e-6) return true;
+  this.target = [tiltDeg, pyMod(azimuthDeg, 360.0)];
+  this.seatAttempts = 0;
+  this._go("RELEASED");
+  return true;
+};
+TipLockMachine.prototype.sideForceOk = function (tipThrustN) {
+  var sideForce = SIDE_FORCE_COEFF * tipThrustN;
+  return sideForce >= SIDE_FORCE_MIN_RATIO * tipThrustN;
+};
+TipLockMachine.prototype.step = function (dt, tipThrustN) {
+  var m = this.mount;
+  if (this.state === "RELEASED") {
+    this._go("SLEWING");
+  } else if (this.state === "SLEWING") {
+    m.tilt = moveToward(m.tilt, this.target[0], TILT_RATE_DPS * dt);
+    var diff = pyMod(this.target[1] - m.azimuth + 180.0, 360.0) - 180.0;
+    var step = moveToward(0.0, diff, AZIMUTH_RATE_DPS * dt);
+    m.azimuth = pyMod(m.azimuth + step, 360.0);
+    if (Math.abs(m.tilt - this.target[0]) < 1e-9 && Math.abs(diff - step) < 1e-9) {
+      this._go("SEATING");
+    }
+  } else if (this.state === "SEATING") {
+    this.seatAttempts += 1;
+    this._go("SNAP_LOCK");
+  } else if (this.state === "SNAP_LOCK") {
+    this._go("PURCHASE_CHECK");
+  } else if (this.state === "PURCHASE_CHECK") {
+    if (this.sideForceOk(Math.max(tipThrustN, 0.5))) this._go("LOCKED");
+    else if (this.seatAttempts < 2) this._go("SEATING");
+    else this._go("FAULT");
+  }
+  return this.state;
+};
+Object.defineProperty(TipLockMachine.prototype, "locked", {
+  get: function () { return this.state === "LOCKED"; }
+});
+
+/* The node: geometry + three machines + the lock gate (node_controller.py). */
+function KiteNode() {
+  this.tips = {};
+  this.machines = {};
+  var self = this;
+  TIP_NAMES.forEach(function (n) {
+    self.tips[n] = { tilt: 0.0, azimuth: 0.0 };
+    self.machines[n] = new TipLockMachine(self.tips[n]);
+  });
+  this.thrustScale = 1.0;
+  this.faulted = false;
+}
+KiteNode.prototype.requestConfiguration = function (presetName) {
+  var preset = CONFIGURATIONS[presetName], ok = true, self = this;
+  TIP_NAMES.forEach(function (tipName) {
+    var t = preset.tips[tipName];
+    ok = self.machines[tipName].request(t[0], t[1]) && ok;
+  });
+  return ok;
+};
+KiteNode.prototype.allLocked = function () {
+  var self = this;
+  return TIP_NAMES.every(function (n) { return self.machines[n].locked; });
+};
+KiteNode.prototype.stepMachines = function (dt, forceDemandN) {
+  var estTipLoad = Math.abs(forceDemandN[2]) / 3.0, self = this;
+  TIP_NAMES.forEach(function (n) { self.machines[n].step(dt, estTipLoad); });
+  this.faulted = TIP_NAMES.some(function (n) { return self.machines[n].state === "FAULT"; });
+  this.thrustScale = this.allLocked() ? 1.0 : RELOCK_THRUST_SCALE;
+};
+
+/* ---------------------------------------------------------------------
+   PORTED from stick_shaping.py: deadband + expo shaping, Mode-2 axes,
+   and the preset selection. Constants: DEADBAND 0.06 · EXPO 0.35 ·
+   climb ceiling 2.0 m/s · yaw ceiling 96 deg/s are the package's,
+   unchanged. The travel ceiling was re-seated Dec 15, 2026 at the
+   369 frame's speed class (edge-on terminal ~30 m/s, desk estimate).
+   --------------------------------------------------------------------- */
+var DEADBAND = 0.06;
+var EXPO = 0.35;
+var MAX_TRAVEL_SPEED_MPS = 30.0;
+var MAX_CLIMB_MPS = 2.0;
+var MAX_YAW_DPS = 96.0;
+
+function shapeAxis(x) {
+  x = Math.max(-1.0, Math.min(1.0, x));
+  if (Math.abs(x) <= DEADBAND) return 0.0;
+  var mag = (Math.abs(x) - DEADBAND) / (1.0 - DEADBAND);
+  var shaped = (1.0 - EXPO) * mag + EXPO * mag * mag * mag;
+  return Math.sign(x) * shaped;
+}
+
+/* sticks: {thr (left vert, climb), yaw (left horiz),
+            pitch (right vert, surge), roll (right horiz, sway)} */
+function shapeSticks(st) {
+  var climb = shapeAxis(st.thr);
+  var yaw = shapeAxis(st.yaw);
+  var surge = shapeAxis(st.pitch);
+  var sway = shapeAxis(st.roll);
+
+  var climbMps = climb * MAX_CLIMB_MPS;
+  var yawDps = yaw * MAX_YAW_DPS;
+
+  var travelMag = Math.hypot(surge, sway);
+  var travelAz = 0.0, travelSpeed = 0.0;
+  if (travelMag >= 1e-9) {
+    travelAz = pyMod(Math.atan2(sway, surge) * 180.0 / Math.PI, 360.0);
+    travelSpeed = Math.min(travelMag, 1.0) * MAX_TRAVEL_SPEED_MPS;
+  }
+  var EPS = 1e-9;
+  if (travelMag < EPS && Math.abs(climb) < EPS && Math.abs(yaw) < EPS) {
+    return { travelAzimuthDeg: 0.0, travelSpeedMps: 0.0, climbMps: 0.0,
+             yawRateDps: 0.0, preset: "HOVER",
+             sentence: "hold: calm hover, panel level, heading held" };
+  }
+  if (travelMag >= EPS && Math.abs(yaw) < EPS && Math.abs(climb) < EPS) {
+    return { travelAzimuthDeg: travelAz, travelSpeedMps: travelSpeed,
+             climbMps: 0.0, yawRateDps: 0.0, preset: "DELTA",
+             sentence: "travel " + travelSpeed.toFixed(1) + " m/s along " +
+                       Math.round(travelAz) + " deg — DELTA geometry, thrust line laid on the travel line" };
+  }
+  if (Math.abs(climb) >= EPS && Math.abs(yaw) >= EPS && travelMag < 0.35) {
+    return { travelAzimuthDeg: travelAz, travelSpeedMps: travelSpeed,
+             climbMps: climbMps, yawRateDps: yawDps, preset: "RISING_SLOW_SPIN",
+             sentence: "climb " + climbMps.toFixed(1) + " m/s while turning " +
+                       Math.round(yawDps) + " deg/s — the rising slow spin" };
+  }
+  return { travelAzimuthDeg: travelAz, travelSpeedMps: travelSpeed,
+           climbMps: climbMps, yawRateDps: yawDps, preset: "TWIST_HOVER",
+           sentence: "slide " + travelSpeed.toFixed(1) + " m/s along " + Math.round(travelAz) +
+                     " deg, climb " + climbMps.toFixed(1) + " m/s, nose swinging " +
+                     Math.round(yawDps) + " deg/s — TWIST_HOVER geometry, panel faces the work" };
+}
+/* ---------------------------------------------------------------------
+   PAGE-ONLY KINEMATICS — rendering model, NOT package flight logic.
+   The Python shapes commands and gates geometry; it does not integrate
+   a craft through the sky (its bench prescribes the path). This page
+   needs a visible craft, so: heading integrates the shaped yaw rate,
+   altitude integrates the shaped climb, and horizontal velocity eases
+   toward the shaped travel vector with a 0.6 s time constant — but
+   ONLY while all tips are locked. While any tip is out of lock the
+   velocity is frozen (the craft holds its line: no bank, no arc) and
+   thrust is capped at 0.55 by the node's own gate above.
+   --------------------------------------------------------------------- */
+var VEL_TAU_S = 0.6;                     // page-only velocity easing
+
+var sim = {
+  node: new KiteNode(),
+  sticks: { thr: 0.0, yaw: 0.0, pitch: 0.0, roll: 0.0 },
+  cmd: null,
+  activePreset: "HOVER",                 // geometry actually seated / seating
+  pendingPreset: null,                   // requested, waiting for the lock gate
+  manualPreset: null,                    // seat-button request holding over shaping
+  manualStickSig: null,                  // stick positions when the seat was pressed
+  maneuver: null,                        // latched maneuver seat: CLIMB / DIVE / GLIDE / POWER
+  maneuverSig: null,                     // stick positions when the maneuver was pressed
+  columnE: null, columnN: null,          // the column axis a climb stands up / a dive comes down
+  glideFromDive: false,                  // the glide was a dive's pull-out, not a press
+  headingDeg: 0.0,
+  altitudeM: 12.0,
+  posE: 0.0, posN: 0.0,                  // metres, world (east, north)
+  velE: 0.0, velN: 0.0,
+  thrust: [0, 0, 0, 0, 0],
+  netForce: [0, 0, 0],
+  timeS: 0.0
+};
+sim.cmd = shapeSticks(sim.sticks);
+
+/* ---------------------------------------------------------------------
+   OWNER AMENDMENT 2 (Dec 15, 2026) — the persistent flight trail and
+   the auto-framing view. As the pilot flies — hand or show — the craft
+   leaves a continuous trail line on the field that STAYS, so an
+   out-and-back reads as one drawn shape. Recording is distance-sampled
+   inside stepSim (no DOM cost); drawing is canvas-only. The view eases
+   out as the flight grows so the craft and its whole trail stay framed,
+   and eases back in when the trail is cleared.
+   --------------------------------------------------------------------- */
+var pathTrail = [];                      // world {e, n} points, oldest first
+var trailStepM = 0.35;                   // sample spacing; doubles if the cap is hit
+var TRAIL_MAX_PTS = 6000;
+function recordTrail() {
+  var n = pathTrail.length;
+  if (n === 0) { pathTrail.push({ e: sim.posE, n: sim.posN }); return; }
+  var last = pathTrail[n - 1];
+  if (Math.hypot(sim.posE - last.e, sim.posN - last.n) >= trailStepM) {
+    pathTrail.push({ e: sim.posE, n: sim.posN });
+    if (pathTrail.length > TRAIL_MAX_PTS) {
+      pathTrail = pathTrail.filter(function (_, i) { return i % 2 === 0; });
+      trailStepM *= 2;
+    }
+  }
+}
+
+/* the craft glyph's drawing scale: 430 px per metre seated the old
+   0.30 m frame. The 369's radius is 0.1845 m; the scale is re-based
+   by the radius ratio so the smaller airframe keeps the schematic's
+   proven screen size — the Neo Knuckle rings, state words and
+   captions stay legible. A drawing unit, not a model number. */
+var CRAFT_DRAW_PX_M = 430.0 * 0.30 / CIRCUMRADIUS_M;   // 699 px/m at the 369's radius
+
+var view = { pxPerM: 26 };               // eased view scale (rendering only)
+var VIEW_PX_MAX = 26, VIEW_PX_MIN = 3.5;
+function computeTargetPxPerM() {
+  var maxR = Math.hypot(sim.posE, sim.posN);         // home stays in frame
+  for (var i = 0; i < pathTrail.length; i++) {
+    var d = Math.hypot(pathTrail[i].e - sim.posE, pathTrail[i].n - sim.posN);
+    if (d > maxR) maxR = d;
+  }
+  /* speed lookahead (owner fix, Dec 15, 2026): the frame must also hold
+     where the craft is ABOUT to be — two seconds of travel at the
+     current speed — so the pull-back starts with the speed, not after
+     the craft has already crossed the field */
+  var look = Math.hypot(sim.velE, sim.velN) * 2.0;
+  if (look > maxR) maxR = look;
+  if (maxR < 6.0) return VIEW_PX_MAX;
+  var fit = 0.44 * Math.min(canvas.width, canvas.height) / maxR;
+  return Math.max(VIEW_PX_MIN, Math.min(VIEW_PX_MAX, fit));
+}
+/* ---------------------------------------------------------------------
+   OWNER AMENDMENT — CHASE CAMERA (Dec 15, 2026): a third-person seat.
+   FOLLOW was the original ride-along view: the frame centred on the
+   craft and the glyph flew at full drawing scale. CHASE plants a
+   camera in the world where the pilot engages it; the frame centres
+   between the camera and the craft and frames both (plus home and the
+   trail), so the pilot flies the craft OUT and AWAY from the camera
+   and watches it operate in space — the glyph drawn riding the view
+   scale down as the distance grows, its trail drawn behind it across
+   the field, its heading, vector and lock rings readable from outside.
+   Toggling back to FOLLOW re-seats the ride-along exactly as before;
+   toggling into CHASE again re-plants the camera at the craft.
+   Rendering only — no flight-logic number changes; stepSim untouched.
+
+   OWNER GRADE — GROUND STATION CAMERA (Dec 15, 2026, 18:49 EST):
+   "same disease as the website — the camera doesn't fly away from
+   you, man. You can't fly away from the fucking camera." The tracking
+   centre + in-frame clamp shipped earlier the same day proved "in
+   frame" on the bench while his hand asked for "can depart": the
+   frame travelled with the craft, so the kite never left — the world
+   slid instead. The FOLLOW seat is now the GROUND STATION view (the
+   face calls it STATION): the viewpoint stands its ground at the
+   launch origin, the fit is computed FROM THE POST so the whole
+   working pattern plays inside one anchored frame, the centre only
+   pans — the camera turning its head from its post, capped — and
+   the glyph scales purely by range, so a departure reads as a
+   departure. The in-frame clamp is gone: nothing drags the frame
+   after the craft in either seat. CHASE keeps its planted post and
+   its fit; the two seats differ in where the post stands and the
+   pan/zoom feel, never in gluing. The internal mode key keeps the
+   name "FOLLOW" so the ?test=1 bench harness — which drives the
+   seat by that key and prints it — stays byte-identical; the face
+   never shows the key, it shows STATION.
+   --------------------------------------------------------------------- */
+var cam = { mode: "FOLLOW", e: 0.0, n: 0.0 };   // chase camera's world seat
+var viewC = { e: 0.0, n: 0.0 };                // eased frame centre (world)
+function camDistM() { return Math.hypot(sim.posE - cam.e, sim.posN - cam.n); }
+function setCamMode(mode) {
+  if (mode === cam.mode) return;
+  cam.mode = mode;
+  if (mode === "CHASE") {
+    cam.e = sim.posE; cam.n = sim.posN;      // the camera plants where the craft is
+    viewC.e = sim.posE; viewC.n = sim.posN;  // no frame jump on the switch
+  }
+  var b = el("camBtn");
+  if (b) {
+    /* the face names the seats as the pilot meets them: the anchored
+       ground-station view is STATION (internal key "FOLLOW", kept for
+       the bench harness); the planted third-person seat is CHASE */
+    b.textContent = "CAMERA: " + (mode === "CHASE" ? "CHASE" : "STATION");
+    if (mode === "CHASE") b.classList.add("chase"); else b.classList.remove("chase");
+  }
+}
+function computeChaseTarget() {
+  /* centre: midpoint of camera and craft; radius: the farthest of the
+     camera, the craft, home and every trail point from that centre */
+  var ce = (cam.e + sim.posE) / 2, cn = (cam.n + sim.posN) / 2;
+  var maxR = Math.max(Math.hypot(cam.e - ce, cam.n - cn),
+                      Math.hypot(sim.posE - ce, sim.posN - cn),
+                      Math.hypot(ce, cn));
+  for (var i = 0; i < pathTrail.length; i++) {
+    var d = Math.hypot(pathTrail[i].e - ce, pathTrail[i].n - cn);
+    if (d > maxR) maxR = d;
+  }
+  var target = VIEW_PX_MAX;
+  if (maxR >= 6.0) {
+    var avail = 0.44 * Math.min(canvas.width, canvas.height);
+    /* reserve the craft glyph's own extent (nose reach + its labels)
+       past the farthest framed point, so the craft and the camera
+       marker never clip the field's edge at full excursion */
+    var glyphPx = Math.max(110, CRAFT_DRAW_PX_M * (avail / maxR) / VIEW_PX_MAX);
+    var fit = Math.max(30, avail - (0.30 * glyphPx + 60)) / maxR;
+    target = Math.max(VIEW_PX_MIN, Math.min(VIEW_PX_MAX, fit));
+  }
+  /* tracking-shot bias: lean the returned centre a little into the
+     craft's motion, so a fast craft sits back in the frame instead of
+     crowding the edge it is flying toward (centre only — the fit
+     above is computed from the true midpoint and is unchanged) */
+  ce += sim.velE * 0.55; cn += sim.velN * 0.55;
+  return { pxPerM: target, ce: ce, cn: cn };
+}
+/* GROUND STATION fit (owner grade, Dec 15, 2026, 18:49 EST): the
+   scale that lets the whole working pattern play inside a frame
+   anchored at the launch origin. The radius to hold is measured FROM
+   HOME — the farthest of the craft, its one-second lookahead point
+   and every trail point — plus a margin for the glyph's own reach,
+   so the spiral, the dive, the glide and the FULL POWER run out to
+   ~112 m all play inside the one frame and the kite is seen to
+   depart across it. The floor is lower than the ride-along's: an
+   anchored frame must be able to breathe all the way out. */
+var ANCHOR_PAN_FRAC = 0.30;        // the head turns at most 30% of the way toward the craft
+var ANCHOR_PAN_MAX_M = 18.0;       // ...and never more than 18 m off the post
+var ANCHOR_PX_MIN = 1.0;
+function computeAnchoredPxPerM() {
+  var maxR = Math.hypot(sim.posE, sim.posN);
+  var dLook = Math.hypot(sim.posE + sim.velE * 1.0, sim.posN + sim.velN * 1.0);
+  if (dLook > maxR) maxR = dLook;
+  for (var i = 0; i < pathTrail.length; i++) {
+    var d = Math.hypot(pathTrail[i].e, pathTrail[i].n);
+    if (d > maxR) maxR = d;
+  }
+  if (maxR < 6.0) return VIEW_PX_MAX;
+  var fit = 0.44 * Math.min(canvas.width, canvas.height) / (maxR + 6.0);
+  return Math.max(ANCHOR_PX_MIN, Math.min(VIEW_PX_MAX, fit));
+}
+function stepView(dt) {
+  if (cam.mode === "CHASE") {
+    var t = computeChaseTarget();
+    view.pxPerM += (t.pxPerM - view.pxPerM) * (1.0 - Math.exp(-dt / 0.9));
+    var k = 1.0 - Math.exp(-dt / 0.4);
+    viewC.e += (t.ce - viewC.e) * k;
+    viewC.n += (t.cn - viewC.n) * k;
+  } else {
+    /* GROUND STATION (owner grade, Dec 15, 2026, 18:49 EST): the post
+       stands at the launch origin and does not travel. The scale fits
+       the pattern FROM THE POST (computeAnchoredPxPerM); the centre
+       eases only into a gentle pan — the camera turning its head from
+       its post: at most ANCHOR_PAN_FRAC of the way toward the craft,
+       never more than ANCHOR_PAN_MAX_M metres off home. No jump cut
+       to the craft, no clamp in drawSky: the kite departs across a
+       frame that stays home, shrinks with range, crosses the sky and
+       comes back — and if it ever ranges past the fitted field it
+       leaves the frame honestly, which is what flying away means.
+       (The tracking centre this replaces eased after the craft and
+       held it mid-field: the bench proved "in frame" while the
+       owner's hand asked for "can depart" — see the amendment block
+       above and RECORD.md.) */
+    var target = computeAnchoredPxPerM();
+    view.pxPerM += (target - view.pxPerM) * (1.0 - Math.exp(-dt / 0.9));
+    var panE = sim.posE * ANCHOR_PAN_FRAC, panN = sim.posN * ANCHOR_PAN_FRAC;
+    var panLen = Math.hypot(panE, panN);
+    if (panLen > ANCHOR_PAN_MAX_M) { panE *= ANCHOR_PAN_MAX_M / panLen; panN *= ANCHOR_PAN_MAX_M / panLen; }
+    var kf = 1.0 - Math.exp(-dt / 1.1);
+    viewC.e += (panE - viewC.e) * kf;
+    viewC.n += (panN - viewC.n) * kf;
+  }
+}
+/* The craft glyph's drawing scale: in the station view the range
+   ride lives in drawSky (the glyph scales with the anchored view);
+   in CHASE it rides the view scale down here as the craft recedes,
+   floored so the Neo Knuckle rings and state words stay legible at
+   distance. */
+function craftDrawScale(baseScale) {
+  if (cam.mode !== "CHASE") return baseScale;
+  return Math.max(110, baseScale * view.pxPerM / VIEW_PX_MAX);
+}
+
+/* A preset request — from the seat buttons. The seat holds over stick
+   shaping until the pilot MOVES the sticks (a held stick is the same
+   word, not a new one); then shaping resumes. Requests only ever enter
+   through the lock gate. */
+function requestPreset(name) {
+  var s = sim.sticks;
+  sim.manualStickSig = [s.thr, s.yaw, s.pitch, s.roll];
+  if (name === sim.activePreset && sim.node.allLocked()) return;
+  sim.pendingPreset = name;
+}
+
+/* ---------------------------------------------------------------------
+   OWNER ORDER (Dec 15, 2026, 12:16 EST) — THREE MANEUVER SEATS beside
+   the sticks: STRAIGHT CLIMB, STRAIGHT DIVE, GLIDE PATH. A FOURTH —
+   FULL POWER — was added the same day (13:05 EST) when the frame
+   stepped up to the 369 and its 11.5:1 power.
+
+   The doctrine, in the owner's words in substance: the Delta does not
+   climb on hover allocation — turn it on its end and shoot straight
+   up, in a spiral; then come straight back down through the middle
+   of the column and deck it on a glide. The shaped hover-climb
+   ceiling (MAX_CLIMB_MPS = 2.0 — see CLIMB-BENCH.md) does not govern
+   these seats; the travel axis does.
+
+   STRAIGHT CLIMB — the thrust axis laid 45 deg off vertical, and
+   the seat runs at the 369's SUSTAINED spiral rate: 7.7 m/s of
+   climb and 7.7 m/s tangential (10.9 m/s along the axis — the
+   handling run's 7.72 m/s sustained at ~14% throttle, so a fraction
+   of the 30 m/s ceiling, not the ceiling split). The craft winds
+   around the column axis — the point on the field where the seat
+   engaged — holding SPIRAL_RADIUS_M = 8 m; the heading servos to
+   the velocity line under the model's own yaw ceiling (96 deg/s)
+   and settles to the orbital rate, 7.7 / 8 = 55.1 deg/s. One
+   compensation, named: the page's velocity ease (0.6 s) lags a
+   rotating target vector and would walk the orbit outward, so the
+   target's radial component carries a constant inward lead —
+   SPIRAL_LEAD_MPS = rate^2 / radius x ease = 4.45 m/s at the
+   369's rate, the centripetal feed the ease needs — and the flown
+   circle is the seated circle (bench Phase J).
+   Geometry: RISING_SLOW_SPIN,
+   the tangential lean that IS the spiral seat, requested through the
+   same lock gate as any configuration seat.
+
+   STRAIGHT DIVE — the axis pointed straight down the column: descent
+   at the full travel ceiling, 30.0 m/s, the craft centring itself
+   over the column axis as it comes. DELTA geometry is LATCHED for
+   the whole dive: where plain shaping snaps the geometry back to
+   HOVER the moment the sticks centre (the level-plane snap-back that
+   blocked the owner's dive-and-swoop grade), the latched seat HOLDS
+   the commanded pitch — the pitch-hold, in this model's grammar.
+   Recovery is built into the maneuver, not the pilot's reflexes: at
+   DIVE_PULL_OUT_M the dive hands over to GLIDE PATH on its own, and
+   releasing the seat (button or sticks) does the same. It pulls
+   out; it never lawn-darts.
+
+   GLIDE PATH — thrust to idle (the allocation is drawn at
+   GLIDE_IDLE of the hover split), heading held, the panel riding at
+   GLIDE_SPEED_MPS and sinking at GLIDE_SINK_MPS: 14.8 / 4.44 =
+   3.33 to 1 — the desk estimate for the flat triangle at the 369's
+   size (best glide ~14.8 m/s, sink ~4.4 m/s, Dec 15), seated in the
+   model's own numbers. At the floor the speed bleeds off in the
+   ease and the seat releases itself: decked.
+
+   FULL POWER — the punch-out seat (owner order, Dec 15, 2026,
+   13:05 EST: "go with throttle up"). Thrust to maximum — the
+   11.5:1 the 369 carries — along the craft's CURRENT travel axis:
+   the velocity target is the travel ceiling on the line the craft
+   is already travelling (its heading, from rest), and the ease
+   constant shortens to POWER_TAU_S, the time constant that renders
+   (11.5 - 1) x g of net acceleration. The seat requests NO
+   geometry: it holds the geometry it is seated in and puts the
+   thrust there, and the allocator is driven with the full-power
+   demand so the bars show the full-power split the allocator
+   actually delivers (bench Phase N: centers pinned at their
+   maxima, tips a hair under theirs under the equal-share prior).
+   Altitude is held — the punch runs on the travel axis, as ordered.
+
+   Grammar, matched to the configuration seats: a press latches the
+   maneuver; it holds until the pilot presses it again, presses
+   another maneuver or a configuration seat, or MOVES the sticks (a
+   held stick is the same word, not a new one). While a maneuver is
+   latched it, not the shaping, integrates heading, altitude and the
+   eased travel — and travel still waits for the lock gate, as ever:
+   while any tip is out of lock the craft holds its line and the
+   sentence bar says the geometry is seating.
+   --------------------------------------------------------------------- */
+var SPIRAL_TILT_DEG = 45.0;
+var SPIRAL_RATE_MPS = 7.7;                 // the 369's sustained spiral climb (handling run: 7.72 m/s);
+                                           // at the 45 deg seat the tangential drive equals the climb,
+                                           // so the seat runs at 10.9 m/s along its axis — sustained,
+                                           // a fraction of the 30 m/s ceiling, not the ceiling split
+var SPIRAL_RADIUS_M = 8.0;
+var SPIRAL_LEAD_MPS = SPIRAL_RATE_MPS * SPIRAL_RATE_MPS / SPIRAL_RADIUS_M * VEL_TAU_S; // 4.45 at the 369's rate
+var DIVE_RATE_MPS = MAX_TRAVEL_SPEED_MPS;          // 30.0 — the axis, pointed down, at the frame's terminal class
+var DIVE_PULL_OUT_M = 22.0;                        // scaled with the descent rate: the same ~0.75 s of floor
+                                                   // margin the 6.0 m seat held at 8 m/s
+var GLIDE_SPEED_MPS = 14.8;                        // the 369's best glide (desk estimate)
+var GLIDE_SINK_MPS = 4.44;                         // 14.8 / 4.44 = 3.33 to 1 — the shape's ratio at this size
+var GLIDE_IDLE = 0.08;
+var DIVE_CENTER_MPS = 15.0;                        // the dive's centring drive, scaled with the speed
+                                                   // class: half the descent rate, as the old 4.0 m/s
+                                                   // cap was half of the old 8.0
+var POWER_TAU_S = MAX_TRAVEL_SPEED_MPS / ((THRUST_TO_WEIGHT - 1.0) * GRAVITY);
+                                           // 0.29 s — the ease constant that renders the punch:
+                                           // (11.5 - 1) x g of net acceleration reaches the
+                                           // travel ceiling at this time constant
+
+/* A maneuver press — the seat-button grammar. Releasing the DIVE is
+   a pull-out into the glide, never a drop back into shaping at
+   descent speed; releasing CLIMB or GLIDE hands the craft back to
+   the sticks. */
+function pressManeuver(name) {
+  if (show.on) stopShow();               // a hand on a maneuver seat stops the show
+  var s = sim.sticks;
+  if (sim.maneuver === name) {
+    if (name === "DIVE") {
+      sim.maneuver = "GLIDE";
+      sim.glideFromDive = true;
+      sim.maneuverSig = [s.thr, s.yaw, s.pitch, s.roll];
+    } else {
+      sim.maneuver = null;
+      sim.maneuverSig = null;
+    }
+    return;
+  }
+  sim.maneuver = name;
+  sim.maneuverSig = [s.thr, s.yaw, s.pitch, s.roll];
+  sim.glideFromDive = false;             // a fresh press starts a fresh sentence
+  if (name === "CLIMB") {
+    sim.columnE = sim.posE; sim.columnN = sim.posN;   // the column stands where it engages
+    sim.manualPreset = "RISING_SLOW_SPIN";
+    requestPreset("RISING_SLOW_SPIN");
+  } else if (name === "DIVE") {
+    if (sim.columnE === null) { sim.columnE = sim.posE; sim.columnN = sim.posN; }
+    sim.manualPreset = "DELTA";
+    requestPreset("DELTA");
+  } else if (name === "POWER") {
+    /* FULL POWER requests no geometry: it holds the geometry it is
+       seated in and puts the thrust there. The hold rides the same
+       seat grammar — manualPreset plus the stick signature — so a
+       stick move releases it like any other seat. */
+    sim.manualPreset = sim.activePreset;
+    sim.manualStickSig = [s.thr, s.yaw, s.pitch, s.roll];
+  }
+}
+
+/* One maneuver step: integrates heading, altitude and the eased
+   travel exactly where stepSim's shaped path does, and returns the
+   command the readouts and the sentence bar show while the seat is
+   latched. The shaped path is untouched when no maneuver is latched. */
+function stepManeuver(dt) {
+  var node = sim.node;
+  var locked = node.allLocked();
+  var cmd = { travelAzimuthDeg: 0.0, travelSpeedMps: 0.0, climbMps: 0.0,
+              yawRateDps: 0.0, preset: sim.activePreset, sentence: "" };
+  var tgtE = null, tgtN = null;          // eased-velocity target, world m/s
+  var tau = VEL_TAU_S;                   // the ease this seat flies (FULL POWER shortens it)
+
+  if (sim.maneuver === "CLIMB") {
+    if (locked) {
+      var ce = sim.posE - sim.columnE, cn = sim.posN - sim.columnN;
+      var r = Math.hypot(ce, cn);
+      var radialAz = Math.atan2(ce, cn);                 // atan2(E, N): the radius line
+      var tangAz = radialAz + Math.PI / 2.0;             // right-hand spiral, heading running on
+      var radial = Math.max(-3.0, Math.min(3.0, (SPIRAL_RADIUS_M - r) * 0.6)) - SPIRAL_LEAD_MPS;
+      var vE = Math.sin(tangAz) * SPIRAL_RATE_MPS + Math.sin(radialAz) * radial;
+      var vN = Math.cos(tangAz) * SPIRAL_RATE_MPS + Math.cos(radialAz) * radial;
+      tgtE = vE; tgtN = vN;
+      cmd.climbMps = SPIRAL_RATE_MPS;
+      var hdgTgt = pyMod(Math.atan2(vE, vN) * 180.0 / Math.PI, 360.0);
+      var diff = pyMod(hdgTgt - sim.headingDeg + 180.0, 360.0) - 180.0;
+      cmd.yawRateDps = Math.max(-MAX_YAW_DPS, Math.min(MAX_YAW_DPS, diff * 3.0));
+      cmd.travelSpeedMps = Math.hypot(vE, vN);
+      cmd.travelAzimuthDeg = pyMod(hdgTgt - sim.headingDeg, 360.0);
+      cmd.sentence = "STRAIGHT CLIMB — on its end, spiralling up the column at " +
+                     SPIRAL_RATE_MPS.toFixed(1) + " m/s on the travel axis";
+    } else {
+      cmd.sentence = "STRAIGHT CLIMB — geometry seating; lock first, then vector";
+    }
+  } else if (sim.maneuver === "DIVE") {
+    if (sim.altitudeM <= DIVE_PULL_OUT_M) {
+      /* the recovery is the maneuver's own: pull out into the glide */
+      sim.maneuver = "GLIDE";
+      sim.glideFromDive = true;
+      return stepManeuver(dt);
+    }
+    if (locked) {
+      var de = sim.columnE - sim.posE, dn = sim.columnN - sim.posN;
+      var dist = Math.hypot(de, dn);
+      var inw = Math.min(DIVE_CENTER_MPS, dist * 1.2);
+      tgtE = dist > 0.05 ? de / dist * inw : 0.0;
+      tgtN = dist > 0.05 ? dn / dist * inw : 0.0;
+      cmd.climbMps = -DIVE_RATE_MPS;
+      cmd.travelSpeedMps = Math.hypot(tgtE, tgtN);
+      cmd.sentence = "STRAIGHT DIVE — pitch held, straight down through the middle of the column at " +
+                     DIVE_RATE_MPS.toFixed(1) + " m/s; pull-out at " + DIVE_PULL_OUT_M.toFixed(0) + " m";
+    } else {
+      cmd.sentence = "STRAIGHT DIVE — geometry seating; lock first, then vector";
+    }
+  } else if (sim.maneuver === "GLIDE") {
+    if (locked) {
+      if (sim.altitudeM > 0.0) {
+        var hr = deg2rad(sim.headingDeg);
+        tgtE = Math.sin(hr) * GLIDE_SPEED_MPS;
+        tgtN = Math.cos(hr) * GLIDE_SPEED_MPS;
+        cmd.climbMps = -GLIDE_SINK_MPS;
+        cmd.travelSpeedMps = GLIDE_SPEED_MPS;
+        cmd.sentence = (sim.glideFromDive ? "GLIDE PATH — pulled out of the dive; " : "GLIDE PATH — ") +
+                       "power off, riding the panel at " + GLIDE_SPEED_MPS.toFixed(1) +
+                       " m/s, sinking " + GLIDE_SINK_MPS.toFixed(1) + " m/s (3.3 to 1)";
+      } else {
+        tgtE = 0.0; tgtN = 0.0;
+        cmd.sentence = "GLIDE PATH — decked; the seat releases itself";
+        if (speedMps() < 0.15) { sim.maneuver = null; sim.maneuverSig = null; }
+      }
+    } else {
+      cmd.sentence = "GLIDE PATH — geometry seating; lock first, then vector";
+    }
+  } else if (sim.maneuver === "POWER") {
+    if (locked) {
+      /* the punch runs on the line the craft is already travelling —
+         its velocity line, or its heading from rest — at the travel
+         ceiling, on the punch's own short ease */
+      var paz = speedMps() > 0.05 ? Math.atan2(sim.velE, sim.velN) : deg2rad(sim.headingDeg);
+      tgtE = Math.sin(paz) * MAX_TRAVEL_SPEED_MPS;
+      tgtN = Math.cos(paz) * MAX_TRAVEL_SPEED_MPS;
+      tau = POWER_TAU_S;
+      cmd.travelSpeedMps = MAX_TRAVEL_SPEED_MPS;
+      cmd.travelAzimuthDeg = pyMod(Math.atan2(tgtE, tgtN) * 180.0 / Math.PI - sim.headingDeg, 360.0);
+      cmd.sentence = "FULL POWER — throttle up: maximum thrust on the travel axis, " +
+                     THRUST_TO_WEIGHT.toFixed(1) + " to 1, punching for the " +
+                     MAX_TRAVEL_SPEED_MPS.toFixed(0) + " m/s ceiling";
+    } else {
+      cmd.sentence = "FULL POWER — geometry seating; lock first, then vector";
+    }
+  }
+
+  sim.headingDeg = pyMod(sim.headingDeg + cmd.yawRateDps * dt, 360.0);
+  sim.altitudeM = Math.max(0.0, sim.altitudeM + cmd.climbMps * dt);
+  if (tgtE !== null) {
+    var k = 1.0 - Math.exp(-dt / tau);
+    sim.velE += (tgtE - sim.velE) * k;
+    sim.velN += (tgtN - sim.velN) * k;
+  }
+  return cmd;
+}
+
+function stepSim(dt) {
+  var node = sim.node;
+  if (show.on) genShowSticks();          // show mode writes the sticks; shaping still flies
+  sim.cmd = shapeSticks(sim.sticks);
+
+  /* preset selection: a held seat request stands until the sticks MOVE */
+  if (sim.manualPreset && sim.manualStickSig) {
+    var sg = sim.manualStickSig, st = sim.sticks;
+    if (Math.abs(st.thr - sg[0]) > 0.05 || Math.abs(st.yaw - sg[1]) > 0.05 ||
+        Math.abs(st.pitch - sg[2]) > 0.05 || Math.abs(st.roll - sg[3]) > 0.05) {
+      sim.manualPreset = null;
+      sim.manualStickSig = null;
+    }
+  }
+  var wanted = sim.manualPreset ? sim.manualPreset : sim.cmd.preset;
+  if (wanted !== sim.activePreset) sim.pendingPreset = wanted;
+
+  /* a latched maneuver holds under the same grammar: it stands until
+     the sticks MOVE. Taking the sticks out of a DIVE is a pull-out,
+     never a drop — the glide latches at the grabbed position, and a
+     further move hands the craft to the pilot in full. */
+  if (sim.maneuver && sim.maneuverSig) {
+    var mg = sim.maneuverSig, mt = sim.sticks;
+    if (Math.abs(mt.thr - mg[0]) > 0.05 || Math.abs(mt.yaw - mg[1]) > 0.05 ||
+        Math.abs(mt.pitch - mg[2]) > 0.05 || Math.abs(mt.roll - mg[3]) > 0.05) {
+      if (sim.maneuver === "DIVE") {
+        sim.maneuver = "GLIDE";
+        sim.glideFromDive = true;
+        sim.maneuverSig = [mt.thr, mt.yaw, mt.pitch, mt.roll];
+      } else {
+        sim.maneuver = null;
+        sim.maneuverSig = null;
+      }
+    }
+  }
+
+  /* the lock gate: a new geometry is requested only from all-locked,
+     exactly as node_controller accepts requests only from LOCKED */
+  if (sim.pendingPreset && sim.pendingPreset !== sim.activePreset && node.allLocked()) {
+    if (node.requestConfiguration(sim.pendingPreset)) {
+      sim.activePreset = sim.pendingPreset;
+    }
+    sim.pendingPreset = null;
+  }
+
+  node.stepMachines(dt, [0.0, 0.0, -WEIGHT_N]);
+
+  /* hover-weight allocation in the CURRENT geometry, scaled by the gate;
+     on the glide the thrust is at idle — the panel, not the motors,
+     carries the craft, and the bars say so. On FULL POWER the allocator
+     is driven with the full-power demand (11.5 x the hover weight), so
+     the bars show the full-power split the allocator delivers. */
+  var allocN = (sim.maneuver === "POWER") ? WEIGHT_N * THRUST_TO_WEIGHT : WEIGHT_N;
+  var raw = allocate(node.tips, [0.0, 0.0, -allocN]);
+  var idleF = (sim.maneuver === "GLIDE") ? GLIDE_IDLE : 1.0;
+  sim.thrust = raw.map(function (v) { return v * node.thrustScale * idleF; });
+  sim.netForce = achievedForce(node.tips, sim.thrust);
+
+  /* heading and altitude ride the shaped command in every state —
+     the panel stays alive under the cap, as the bench's spin does.
+     While a maneuver seat is latched, the maneuver integrates them
+     instead (stepManeuver, above) — the shaped path below is
+     untouched whenever no maneuver is latched. */
+  if (sim.maneuver) {
+    sim.cmd = stepManeuver(dt);
+  } else {
+    sim.headingDeg = pyMod(sim.headingDeg + sim.cmd.yawRateDps * dt, 360.0);
+    sim.altitudeM = Math.max(0.0, sim.altitudeM + sim.cmd.climbMps * dt);
+
+    /* horizontal travel: eased toward the shaped vector when locked;
+       frozen — the line held — while any tip is out of lock */
+    if (node.allLocked()) {
+      var azWorld = deg2rad(sim.headingDeg + sim.cmd.travelAzimuthDeg);
+      var tgtE = sim.cmd.travelSpeedMps * Math.sin(azWorld);
+      var tgtN = sim.cmd.travelSpeedMps * Math.cos(azWorld);
+      var k = 1.0 - Math.exp(-dt / VEL_TAU_S);
+      sim.velE += (tgtE - sim.velE) * k;
+      sim.velN += (tgtN - sim.velN) * k;
+    }
+  }
+  sim.posE += sim.velE * dt;
+  sim.posN += sim.velN * dt;
+  sim.timeS += dt;
+  recordTrail();
+}
+
+function speedMps() { return Math.hypot(sim.velE, sim.velN); }
+function velocityAzDeg() {
+  if (speedMps() < 0.05) return null;
+  return pyMod(Math.atan2(sim.velE, sim.velN) * 180.0 / Math.PI, 360.0);
+}
+
+/* ---------------------------------------------------------------------
+   RENDERING — top view, north up. STATION (the default seat): the
+   ground-station view — the frame is anchored at the launch origin,
+   fits the whole pattern from the post, and the craft departs across
+   it, shrinking with range. CHASE: a third-person camera planted in
+   the world; the frame centres between camera and craft and the craft
+   is drawn out in the field.
+   Body FRD to screen: forward = heading direction, right = heading+90.
+   --------------------------------------------------------------------- */
+var canvas = document.getElementById("sky");
+var ctx = canvas.getContext("2d");
+function fitCanvas() {
+  var wrap = document.getElementById("skyWrap");
+  var w = wrap.clientWidth, h = wrap.clientHeight;
+  if (w > 40 && h > 40 && (canvas.width !== w || canvas.height !== h)) {
+    canvas.width = w; canvas.height = h;
+  }
+}
+window.addEventListener("resize", fitCanvas);
+var centerSpin = 0.0;                    // center pair animation angle (rendering only)
+
+function bodyToScreen(bx, by, cx, cy, scale, headingRad) {
+  /* body (x fwd, y right) rotated by heading into world (E, N), then to px */
+  var cosH = Math.cos(headingRad), sinH = Math.sin(headingRad);
+  var wE = bx * sinH + by * cosH;
+  var wN = bx * cosH - by * sinH;
+  return [cx + wE * scale, cy - wN * scale];
+}
+
+/* ---------------------------------------------------------------------
+   RENDER STATE (owner amendment, Dec 15, 2026 — "smooth and super
+   realistic"): the sim advances in fixed 1/120 s steps from an
+   accumulator in the frame loop, and the DRAWN state interpolates
+   between the last two sim states, so the motion the eye gets is
+   continuous at any refresh rate — no step, no jitter. The sim itself
+   is untouched by this layer: the bench drives stepSim directly and
+   never sees it, and the HOVER / VECTOR_115 figures stand as measured.
+   --------------------------------------------------------------------- */
+function snapshotSim() {
+  var t = {};
+  TIP_NAMES.forEach(function (n) {
+    t[n] = { tilt: sim.node.tips[n].tilt, azimuth: sim.node.tips[n].azimuth };
+  });
+  return { posE: sim.posE, posN: sim.posN, altitudeM: sim.altitudeM,
+           headingDeg: sim.headingDeg, velE: sim.velE, velN: sim.velN, tips: t };
+}
+function lerpSnap(a, b, f) {
+  var t = {};
+  TIP_NAMES.forEach(function (n) {
+    t[n] = { tilt: a.tips[n].tilt + (b.tips[n].tilt - a.tips[n].tilt) * f,
+             azimuth: a.tips[n].azimuth + (b.tips[n].azimuth - a.tips[n].azimuth) * f };
+  });
+  var dh = b.headingDeg - a.headingDeg;
+  dh = dh - 360 * Math.round(dh / 360);
+  return { posE: a.posE + (b.posE - a.posE) * f,
+           posN: a.posN + (b.posN - a.posN) * f,
+           altitudeM: a.altitudeM + (b.altitudeM - a.altitudeM) * f,
+           headingDeg: a.headingDeg + dh * f,
+           velE: a.velE + (b.velE - a.velE) * f,
+           velN: a.velN + (b.velN - a.velN) * f, tips: t };
+}
+var RS = null;                 // the interpolated state drawSky reads
+var prevSnap = null, simAcc = 0.0;
+var SIM_STEP = 1 / 120;
+var windT = 0.0;               // the air's own clock (rendering only)
+
+/* wind motes: dust on two parallax layers, scattered by golden-ratio
+   fractions so the field is even and the stills are reproducible */
+var motes = [];
+for (var mi0 = 0; mi0 < 120; mi0++) {
+  motes.push({ u: (mi0 * 0.6180339887) % 1, v: (mi0 * 0.3819660113) % 1,
+               layer: mi0 % 2 });
+}
+
+function drawSky(nowMs) {
+  var W = canvas.width, H = canvas.height;
+  var narrowField = W < 560;
+  var cx = W / 2, cy = narrowField ? H * 0.46 : H / 2;
+  ctx.fillStyle = "#0a120a";
+  ctx.fillRect(0, 0, W, H);
+  /* the interpolated render state (falls back to the live sim when the
+     frame loop has not run yet — the bench hooks draw that way) */
+  var RSN = RS || snapshotSim();
+
+  /* the frame centre in world coords: the anchored post with its
+     gentle pan in the station view (stepView), the eased
+     camera↔craft midpoint in CHASE. There is NO in-frame clamp here
+     any more (owner grade, Dec 15, 2026, 18:49 EST): the clamp that
+     used to pull the drawn centre after the craft and hold it
+     mid-field was the glue his hand rejected — the frame stands its
+     ground and the kite departs across it. */
+  var vcE = viewC.e;
+  var vcN = viewC.n;
+
+  /* ground grid: one line every 10 m, scrolling with the camera */
+  var pxPerM = view.pxPerM;
+  if (cam.mode === "CHASE") {
+    /* far ground first: a coarser grid riding at half parallax, dimmer
+       — depth between the pilot's ground and the craft's ground */
+    ctx.strokeStyle = "rgba(38, 84, 44, 0.35)";
+    ctx.lineWidth = 1;
+    var cellF = 40 * pxPerM * 0.5;
+    var offFE = pyMod(vcE * 0.5 * pxPerM, cellF), offFN = pyMod(vcN * 0.5 * pxPerM, cellF);
+    var fx, fy;
+    for (fx = -offFE; fx < W; fx += cellF) {
+      ctx.beginPath(); ctx.moveTo(fx, 0); ctx.lineTo(fx, H); ctx.stroke();
+    }
+    for (fy = -offFN; fy < H; fy += cellF) {
+      ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(W, fy); ctx.stroke();
+    }
+  }
+  ctx.strokeStyle = "#16301a";
+  ctx.lineWidth = 1;
+  var offE = pyMod(vcE * pxPerM, 10 * pxPerM);
+  var offN = pyMod(vcN * pxPerM, 10 * pxPerM);
+  var x, y;
+  for (x = -offE; x < W; x += 10 * pxPerM) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (y = -offN; y < H; y += 10 * pxPerM) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  /* wind motes: world-anchored dust streaked along the apparent flow
+     (wind minus craft velocity) — the air made visible, so speed and
+     drift read on the field. Pure drawing; the model never feels it. */
+  var windE = 1.6 * Math.sin(windT * 0.11) + 0.9 * Math.sin(windT * 0.043 + 1.7);
+  var windN = 1.3 * Math.cos(windT * 0.09 + 0.6) + 0.8 * Math.sin(windT * 0.031);
+  var flowE = windE - RSN.velE, flowN = windN - RSN.velN;
+  var flLen = Math.hypot(flowE, flowN);
+  if (flLen > 0.4) {
+    var visW = W / pxPerM;
+    var moteBox = Math.min(340, Math.max(70, visW * 1.4));
+    ctx.lineWidth = 1;
+    for (var mi = 0; mi < motes.length; mi++) {
+      var mo = motes[mi];
+      var par = mo.layer === 0 ? 0.55 : 1.0;
+      var rx = pyMod(mo.u * moteBox - vcE * par + moteBox / 2, moteBox) - moteBox / 2;
+      var ry = pyMod(mo.v * moteBox - vcN * par + moteBox / 2, moteBox) - moteBox / 2;
+      var mx = cx + rx * pxPerM * par, my = cy - ry * pxPerM * par;
+      if (mx < -24 || mx > W + 24 || my < -24 || my > H + 24) continue;
+      var sl = Math.min(26, 4 + flLen * 2.2) * (mo.layer === 0 ? 0.6 : 1.0);
+      ctx.strokeStyle = mo.layer === 0 ? "rgba(126, 231, 199, 0.10)" : "rgba(126, 231, 199, 0.22)";
+      ctx.beginPath(); ctx.moveTo(mx, my);
+      ctx.lineTo(mx - flowE / flLen * sl, my + flowN / flLen * sl); ctx.stroke();
+    }
+  }
+
+  /* home pad at world origin */
+  var hx = cx - vcE * pxPerM, hy = cy + vcN * pxPerM;
+  if (hx > -60 && hx < W + 60 && hy > -60 && hy < H + 60) {
+    ctx.strokeStyle = "#3d6b3d"; ctx.lineWidth = 2;
+    ctx.strokeRect(hx - 22, hy - 22, 44, 44);
+    ctx.fillStyle = "#5f8f5f"; ctx.font = "bold 15px monospace";
+    ctx.textAlign = "center"; ctx.fillText("H", hx, hy + 5);
+  }
+
+  /* north marker, top right of the field */
+  ctx.fillStyle = "#7fae7f"; ctx.font = "bold 14px monospace"; ctx.textAlign = "center";
+  ctx.fillText("N", W - 26, 24);
+  ctx.beginPath(); ctx.moveTo(W - 26, 30); ctx.lineTo(W - 31, 44); ctx.lineTo(W - 21, 44);
+  ctx.closePath(); ctx.fillStyle = "#7fae7f"; ctx.fill();
+
+  var headingRad = deg2rad(RSN.headingDeg);
+  /* render-side attitude: the glyph banks into lateral acceleration,
+     eased — a feel layer on the drawing only; the model never sees it,
+     and the bench numbers are computed from the sim, not the drawing */
+  if (drawSky._lastMs == null) {
+    drawSky._lastMs = nowMs; drawSky._pvE = RSN.velE; drawSky._pvN = RSN.velN; drawSky._lean = 0;
+  }
+  var fdt = Math.min(0.1, Math.max(0.001, (nowMs - drawSky._lastMs) / 1000));
+  var accE = (RSN.velE - drawSky._pvE) / fdt, accN = (RSN.velN - drawSky._pvN) / fdt;
+  drawSky._pvE = RSN.velE; drawSky._pvN = RSN.velN; drawSky._lastMs = nowMs;
+  var aRight = accE * Math.cos(headingRad) - accN * Math.sin(headingRad);
+  var leanTgt = Math.max(-0.30, Math.min(0.30, aRight * 0.011));
+  drawSky._lean += (leanTgt - drawSky._lean) * (1 - Math.exp(-fdt / 0.18));
+  var lean = drawSky._lean;
+  /* the craft's screen point: wherever the anchored frame puts it —
+     at the post when it sits at home, out at the field's reach when
+     it has flown away from the camera, in either seat */
+  var kx = cx + (RSN.posE - vcE) * pxPerM, ky = cy - (RSN.posN - vcN) * pxPerM;
+  /* px per metre on the craft drawing. On narrow fields the craft scales
+     down (and rides a touch high, see cy above) so the Neo Knuckle
+     sockets at its tips never pass behind the corner stick docks at any
+     heading — the lock cycle stays legible on a handset. In CHASE the
+     scale rides the view down as the craft recedes (craftDrawScale). */
+  var craftScale = CRAFT_DRAW_PX_M;
+  if (narrowField) craftScale = CRAFT_DRAW_PX_M *
+    Math.max(190, Math.min(300, W * (W <= 400 ? 0.55 : 0.60))) / 430.0;
+  var followScale = craftScale;
+  craftScale = craftDrawScale(craftScale);
+  /* VIEW RIDE (owner fix, Dec 15, 2026; floor lowered on his ground-
+     station grade, 18:49 EST): outside CHASE the glyph rides the view
+     scale down as the frame pulls back, so range itself shrinks the
+     triangle — near is big, far is small, and a departure reads as a
+     departure. The floor is 0.10 of full size: at the anchored fit's
+     full excursion (~112 m) the glyph is a small trackable mark with
+     its aggregate lock word, not a centre-stage triangle. (CHASE
+     rides the view down inside craftDrawScale.) */
+  if (cam.mode !== "CHASE") {
+    var ride = view.pxPerM / VIEW_PX_MAX;
+    if (ride > 1.0) ride = 1.0;
+    if (ride < 0.10) ride = 0.10;
+    craftScale *= ride;
+  }
+  /* glyph furniture factor: 1 whenever the glyph flies at its FOLLOW
+     size; in CHASE the rings, hub and label offsets ride the shrink
+     part-way down so the small craft stays one coherent glyph */
+  var gf = craftScale / followScale;
+  var gfO = Math.max(0.55, Math.min(1, gf));
+  var nose = bodyToScreen(VERTICES.nose[0], VERTICES.nose[1], kx, ky, craftScale, headingRad + lean);
+  var aR = bodyToScreen(VERTICES.aft_right[0], VERTICES.aft_right[1], kx, ky, craftScale, headingRad + lean);
+  var aL = bodyToScreen(VERTICES.aft_left[0], VERTICES.aft_left[1], kx, ky, craftScale, headingRad + lean);
+
+  /* CHASE furniture: the planted camera's seat, its sight line to the
+     craft, and the craft's altitude shadow on the ground below it */
+  var camSX = 0, camSY = 0;
+  if (cam.mode === "CHASE") {
+    camSX = cx + (cam.e - vcE) * pxPerM; camSY = cy - (cam.n - vcN) * pxPerM;
+    ctx.strokeStyle = "rgba(207, 230, 207, 0.22)"; ctx.lineWidth = 1;
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath(); ctx.moveTo(camSX, camSY); ctx.lineTo(kx, ky); ctx.stroke();
+    ctx.setLineDash([]);
+    var shOff = RSN.altitudeM * pxPerM * 0.35;
+    ctx.beginPath();
+    ctx.moveTo(nose[0] + shOff, nose[1] + shOff);
+    ctx.lineTo(aR[0] + shOff, aR[1] + shOff);
+    ctx.lineTo(aL[0] + shOff, aL[1] + shOff);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(0, 0, 0, 0.38)"; ctx.fill();
+    ctx.strokeStyle = "rgba(207, 230, 207, 0.18)"; ctx.lineWidth = 1;
+    ctx.setLineDash([3, 5]);
+    ctx.beginPath(); ctx.moveTo(kx + shOff, ky + shOff); ctx.lineTo(kx, ky); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  /* velocity vector — the line the craft is actually travelling */
+  var spd = Math.hypot(RSN.velE, RSN.velN);
+  if (spd > 0.05) {
+    /* 16 px per m/s, length capped: at the 369's 30 m/s class the
+       uncapped vector would run 480 px and leave the field — the
+       direction stays true, the length stops at the cap */
+    var vScale = Math.min(16, 240 / spd);
+    ctx.strokeStyle = "#9fe870"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(kx, ky);
+    ctx.lineTo(kx + RSN.velE * vScale, ky - RSN.velN * vScale); ctx.stroke();
+  }
+  /* speed streaks: at pace, the air slips past the glyph */
+  if (spd > 3) {
+    var ux = RSN.velE / spd, uy = -RSN.velN / spd;
+    ctx.strokeStyle = "rgba(159, 232, 112, 0.16)"; ctx.lineWidth = 2;
+    for (var si2 = -2; si2 <= 2; si2++) {
+      var ox = -uy * si2 * 13 * gfO, oy = ux * si2 * 13 * gfO;
+      var bl = Math.min(64, spd * 5) * (1 - Math.abs(si2) * 0.18);
+      ctx.beginPath();
+      ctx.moveTo(kx + ox - ux * 26 * gfO, ky + oy - uy * 26 * gfO);
+      ctx.lineTo(kx + ox - ux * (26 * gfO + bl), ky + oy - uy * (26 * gfO + bl));
+      ctx.stroke();
+    }
+  }
+  /* demanded travel azimuth (ghost) */
+  if (sim.cmd.travelSpeedMps > 0.05) {
+    var gaz = deg2rad(RSN.headingDeg + sim.cmd.travelAzimuthDeg);
+    ctx.strokeStyle = "rgba(159, 232, 112, 0.35)"; ctx.lineWidth = 1;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(kx, ky);
+    ctx.lineTo(kx + Math.sin(gaz) * 120, ky - Math.cos(gaz) * 120); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  /* the persistent flight trail (Amendment 2): how it flew, left on the field */
+  if (pathTrail.length > 1) {
+    ctx.strokeStyle = "rgba(126, 231, 199, 0.8)"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (var ti = 0; ti < pathTrail.length; ti++) {
+      var tp = pathTrail[ti];
+      var tx = cx + (tp.e - vcE) * pxPerM, ty = cy - (tp.n - vcN) * pxPerM;
+      if (ti === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
+    }
+    ctx.lineTo(kx, ky);
+    ctx.stroke();
+  }
+
+  /* show layer: pattern trail + echo companions (renderer-drawn) */
+  if (show.on) drawShowLayer(cx, cy, kx, ky, vcE, vcN, pxPerM, headingRad + lean);
+
+  /* panel: the triangle skin */
+  ctx.beginPath();
+  ctx.moveTo(nose[0], nose[1]); ctx.lineTo(aR[0], aR[1]); ctx.lineTo(aL[0], aL[1]);
+  ctx.closePath();
+  ctx.fillStyle = "rgba(30, 64, 32, 0.55)"; ctx.fill();
+  ctx.strokeStyle = "#69f06e"; ctx.lineWidth = 2; ctx.stroke();
+  /* hex grid suggestion on the skin (the design's hexagonal top) */
+  ctx.strokeStyle = "rgba(105, 240, 110, 0.18)"; ctx.lineWidth = 1;
+  var mid = [(nose[0] + aR[0] + aL[0]) / 3, (nose[1] + aR[1] + aL[1]) / 3];
+  [nose, aR, aL].forEach(function (v) {
+    ctx.beginPath(); ctx.moveTo(mid[0], mid[1]); ctx.lineTo(v[0], v[1]); ctx.stroke();
+  });
+
+  /* center coaxial pair: two counter-rotating arcs */
+  centerSpin += 0.11;
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#cfe6cf";
+  ctx.beginPath(); ctx.arc(kx, ky, 21 * gfO, centerSpin, centerSpin + 4.2); ctx.stroke();
+  ctx.strokeStyle = "#7fae7f";
+  ctx.beginPath(); ctx.arc(kx, ky, 13 * gfO, -centerSpin * 1.3, -centerSpin * 1.3 + 4.2); ctx.stroke();
+  if (gf >= 0.30) {
+    ctx.fillStyle = "#eaffea"; ctx.font = "bold 10px monospace"; ctx.textAlign = "center";
+    ctx.fillText("COAX", kx, ky + 38 * gfO);
+  }
+
+  /* tip sockets */
+  var tipPts = { "nose": nose, "aft_right": aR, "aft_left": aL };
+  TIP_NAMES.forEach(function (n) {
+    var p = tipPts[n], tip = RSN.tips[n], mach = sim.node.machines[n];
+    var ring = mach.state === "LOCKED" ? "#69f06e" : (mach.state === "FAULT" ? "#ff7a6b" : "#ffb85c");
+    /* thrust arrow: horizontal component along azimuth, length ~ sin(tilt) */
+    var azR = deg2rad(RSN.headingDeg + tip.azimuth);
+    var len = Math.sin(deg2rad(tip.tilt)) * 56 * gfO;
+    if (Math.abs(len) > 3) {
+      ctx.strokeStyle = "#ffcf87"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]);
+      ctx.lineTo(p[0] + Math.sin(azR) * len, p[1] - Math.cos(azR) * len); ctx.stroke();
+    }
+    /* vertical component dot: green up (+Z), red down (-Z), sized by |cos tilt| */
+    var cosT = Math.cos(deg2rad(tip.tilt));
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], Math.max(3, (6 + Math.abs(cosT) * 8) * gfO), 0, Math.PI * 2);
+    ctx.fillStyle = cosT >= 0 ? "rgba(105,240,110,0.85)" : "rgba(255,122,107,0.85)";
+    ctx.fill();
+    /* socket ring: the lock state, drawn on the mount itself */
+    ctx.beginPath(); ctx.arc(p[0], p[1], 24 * gfO, 0, Math.PI * 2);
+    ctx.strokeStyle = ring; ctx.lineWidth = mach.state === "LOCKED" ? 2 : 3; ctx.stroke();
+    /* captions ride the glyph down in three grades: full stacks when
+       the glyph is big; name + state spread outward when it is
+       mid-size; nothing per-tip when it is a distant mark (one
+       aggregate lock word is drawn under the glyph instead, below).
+       Three full text stacks on a 30 px glyph wad into each other
+       and read as nothing — the panel carries the full per-tip text
+       at every size (owner fix, Dec 15, 2026). */
+    if (gf >= 0.75) {
+      ctx.fillStyle = "#eaffea"; ctx.font = "bold 11px monospace"; ctx.textAlign = "center";
+      ctx.fillText(n.replace("_", " ").toUpperCase(), p[0], p[1] - 32 * gfO);
+      ctx.fillStyle = ring; ctx.font = "bold 11px monospace";
+      ctx.fillText(mach.state, p[0], p[1] + 40 * gfO);
+      ctx.fillStyle = "#8fae8f"; ctx.font = "11px monospace";
+      ctx.fillText("tilt " + Math.round(tip.tilt) + "° az " + Math.round(tip.azimuth) + "°",
+                   p[0], p[1] + 54 * gfO);
+    } else if (gf >= 0.30) {
+      ctx.font = "bold 9px monospace";
+      ctx.textAlign = n === "aft_left" ? "right" : (n === "aft_right" ? "left" : "center");
+      ctx.fillStyle = "#eaffea";
+      ctx.fillText(n.replace("_", " ").toUpperCase(), p[0], p[1] - 30 * gfO);
+      ctx.fillStyle = ring;
+      ctx.fillText(mach.state, p[0], p[1] + 38 * gfO);
+      ctx.textAlign = "center";
+    }
+  });
+  /* distant-mark grade: one aggregate lock word under the glyph */
+  if (gf < 0.30) {
+    var aggWord = sim.node.faulted ? "FAULT" : (sim.node.allLocked() ? "ALL LOCKED" : "LOCKING");
+    ctx.fillStyle = sim.node.faulted ? "#ff7a6b" : (sim.node.allLocked() ? "#69f06e" : "#ffb85c");
+    ctx.font = "bold 10px monospace"; ctx.textAlign = "center";
+    ctx.fillText(aggWord, kx, ky + craftScale * CIRCUMRADIUS_M + 18);
+  }
+
+  /* the planted camera, drawn last so its seat is never under the craft */
+  if (cam.mode === "CHASE") {
+    ctx.beginPath(); ctx.arc(camSX, camSY, 10, 0, Math.PI * 2);
+    ctx.fillStyle = "#0a120a"; ctx.fill();
+    ctx.strokeStyle = "#cfe6cf"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(camSX, camSY, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#cfe6cf"; ctx.fill();
+    ctx.fillStyle = "#cfe6cf"; ctx.font = "bold 11px monospace"; ctx.textAlign = "center";
+    ctx.fillText("CAMERA", camSX, camSY - 16);
+    ctx.fillStyle = "#8fae8f"; ctx.font = "11px monospace";
+    ctx.fillText(camDistM().toFixed(0) + " m", camSX, camSY + 26);
+  }
+
+  /* depth haze: the far field falls off toward the edges — strongest
+     in CHASE, where the craft works out in real space */
+  var vg = ctx.createRadialGradient(cx, cy, Math.min(W, H) * 0.34, cx, cy, Math.max(W, H) * 0.72);
+  vg.addColorStop(0, "rgba(4, 8, 4, 0)");
+  vg.addColorStop(1, cam.mode === "CHASE" ? "rgba(4, 8, 4, 0.42)" : "rgba(4, 8, 4, 0.20)");
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+}
+
+/* ---------------------------------------------------------------------
+   READOUTS
+   --------------------------------------------------------------------- */
+var el = function (id) { return document.getElementById(id); };
+var tipListEl = el("tipList"), thrustBarsEl = el("thrustBars");
+var BAR_MAXES = [TIP_MAX_THRUST_N, TIP_MAX_THRUST_N, TIP_MAX_THRUST_N,
+                 CENTER_MAX_THRUST_N, CENTER_MAX_THRUST_N];
+var R = { btns: {}, mbtns: {} };         // cached readout refs (filled by buildPanel/buildButtons)
+(function buildPanel() {
+  var html = "";
+  TIP_NAMES.forEach(function (n) {
+    html += '<div class="tipRow"><span class="tipName">' + n.replace("_", " ").toUpperCase() +
+            '</span><span class="tipState" id="ts_' + n + '">LOCKED</span>' +
+            '<div class="tipNums" id="tn_' + n + '"></div></div>';
+  });
+  tipListEl.innerHTML = html;
+  var labels = ["NOSE", "AFT RIGHT", "AFT LEFT", "CENTER TOP", "CENTER BTM"];
+  var bh = "";
+  labels.forEach(function (l, i) {
+    bh += '<div class="barLabel"><span>' + l + '</span><span class="bv" id="tbv_' + i + '">0.00 N</span></div>' +
+          '<div class="barOuter"><div class="barInner" id="tb_' + i + '"></div></div>';
+  });
+  thrustBarsEl.innerHTML = bh;
+  R.preset = el("rPreset"); R.alt = el("rAlt"); R.hdg = el("rHdg");
+  R.spd = el("rSpd"); R.az = el("rAz"); R.climb = el("rClimb");
+  R.yaw = el("rYaw"); R.scale = el("rScale"); R.lock = el("rLock");
+  R.netZ = el("rNetZ"); R.sentence = el("sentenceText"); R.cam = el("rCam");
+  R.pattern = el("patternName"); R.lamp = el("beatLamp");
+  R.tips = TIP_NAMES.map(function (n) {
+    return { st: el("ts_" + n), nums: el("tn_" + n) };
+  });
+  R.bars = BAR_MAXES.map(function (m, i) {
+    return { bar: el("tb_" + i), val: el("tbv_" + i) };
+  });
+})();
+
+/* Change-gated writers — the render-discipline fix. The old readout pass
+   rewrote ~35 text/class/style values on EVERY animation frame; combined
+   with the panel's scrollbar appearing/vanishing as text widths changed,
+   that resized the sky canvas and the whole deck jumped (the owner's
+   "DOM got jittery" grade). Now: a DOM node is touched only when its
+   value actually changes, readouts run at 10 Hz (see the frame loop),
+   and the thrust bars move by compositor transform, never by width. */
+function setText(elm, s) { if (elm.__lt !== s) { elm.__lt = s; elm.textContent = s; } }
+function setClass(elm, s) { if (elm.__lc !== s) { elm.__lc = s; elm.className = s; } }
+
+function fmtHdg(d) {
+  var s = String(Math.round(d) % 360);
+  while (s.length < 3) s = "0" + s;
+  return s + "°";
+}
+
+function updateReadouts() {
+  var node = sim.node;
+  setText(R.preset, sim.activePreset + (sim.pendingPreset ? " → " + sim.pendingPreset : ""));
+  setText(R.alt, sim.altitudeM.toFixed(1) + " m");
+  setText(R.hdg, fmtHdg(sim.headingDeg));
+  setText(R.spd, speedMps().toFixed(1) + " m/s");
+  var vaz = velocityAzDeg();
+  setText(R.az, vaz === null ? "—" : fmtHdg(vaz));
+  setText(R.climb, sim.cmd.climbMps.toFixed(1) + " m/s");
+  setText(R.yaw, Math.round(sim.cmd.yawRateDps) + "°/s");
+  setText(R.scale, node.thrustScale.toFixed(2));
+  setClass(R.scale, "v" + (node.thrustScale < 1.0 ? " warn" : ""));
+  if (node.faulted) { setText(R.lock, "FAULT"); setClass(R.lock, "v bad"); }
+  else if (node.allLocked()) { setText(R.lock, "ALL LOCKED"); setClass(R.lock, "v"); }
+  else { setText(R.lock, "RE-LOCKING — THRUST CAPPED"); setClass(R.lock, "v warn"); }
+  setText(R.sentence, sim.cmd.sentence);
+  setText(R.cam, cam.mode === "CHASE" ? "CHASE · " + camDistM().toFixed(0) + " m" : "STATION · " + Math.hypot(sim.posE, sim.posN).toFixed(0) + " m");
+
+  TIP_NAMES.forEach(function (n, i) {
+    var mach = sim.node.machines[n], tip = sim.node.tips[n];
+    setText(R.tips[i].st, mach.state);
+    setClass(R.tips[i].st, "tipState " + (mach.state === "LOCKED" ? "stLOCKED" :
+                     (mach.state === "FAULT" ? "stFAULT" : "stMID")));
+    setText(R.tips[i].nums, "tilt " + tip.tilt.toFixed(0) + "° · az " + tip.azimuth.toFixed(0) +
+                                "° · target tilt " + mach.target[0].toFixed(0) +
+                                "° · az " + mach.target[1].toFixed(0) + "°");
+  });
+  sim.thrust.forEach(function (v, i) {
+    var f = Math.min(1, v / BAR_MAXES[i]);
+    var bar = R.bars[i].bar;
+    if (Math.abs((bar.__lf || 0) - f) > 0.004) {
+      bar.__lf = f;
+      bar.style.transform = "scaleX(" + f.toFixed(3) + ")";
+    }
+    setText(R.bars[i].val, v.toFixed(2) + " N");
+  });
+  setText(R.netZ, sim.netForce[2].toFixed(2) + " N");
+  /* seat buttons follow the seated geometry */
+  PRESET_ORDER.forEach(function (name) {
+    var b = R.btns[name];
+    if (!b) return;
+    setClass(b, "presetBtn" + (name === sim.activePreset ? " active" : "") +
+                  (name === sim.pendingPreset ? " pending" : ""));
+  });
+  /* maneuver buttons follow the latched maneuver */
+  ["CLIMB", "DIVE", "GLIDE", "POWER"].forEach(function (name) {
+    var b = R.mbtns[name];
+    if (!b) return;
+    setClass(b, "manBtn" + (name === "POWER" ? " power" : "") +
+                  (name === sim.maneuver ? " active" : ""));
+  });
+  if (show.on) {
+    setText(R.pattern, "PATTERN: " + show.pattern + " · " + TECHNO_BPM + " BPM");
+    var lampOn = pyMod(showBeatFloat(), 1.0) < 0.18;
+    if (R.lamp.__on !== lampOn) {
+      R.lamp.__on = lampOn;
+      R.lamp.style.background = lampOn ? "#ffcf87" : "#3a2408";
+    }
+  }
+}
+/* ---------------------------------------------------------------------
+   SEAT BUTTONS — one per named preset in kite_geometry.CONFIGURATIONS.
+   --------------------------------------------------------------------- */
+(function buildButtons() {
+  var grid = el("presetGrid");
+  PRESET_ORDER.forEach(function (name) {
+    var b = document.createElement("button");
+    b.className = "presetBtn" + (name === "HOVER" ? " active" : "");
+    b.id = "pb_" + name;
+    R.btns[name] = b;
+    b.textContent = name.replace("_", " ");
+    b.title = CONFIGURATIONS[name].what;
+    b.addEventListener("click", function () {
+      sim.maneuver = null;               // a hand on a configuration seat clears any maneuver
+      sim.maneuverSig = null;
+      sim.manualPreset = name;
+      requestPreset(name);
+    });
+    grid.appendChild(b);
+  });
+})();
+
+/* ---------------------------------------------------------------------
+   MANEUVER BUTTONS — the four seats beside the sticks (owner order,
+   Dec 15, 2026): STRAIGHT CLIMB, STRAIGHT DIVE, GLIDE PATH, and
+   FULL POWER (added 13:05 EST with the 369 frame). Same latch
+   grammar as the configuration seats; the model side lives in
+   pressManeuver / stepManeuver with the flight logic.
+   --------------------------------------------------------------------- */
+(function buildManeuverButtons() {
+  [["mb_CLIMB", "CLIMB"], ["mb_DIVE", "DIVE"], ["mb_GLIDE", "GLIDE"],
+   ["mb_POWER", "POWER"]].forEach(function (cfg) {
+    var b = el(cfg[0]);
+    R.mbtns[cfg[1]] = b;
+    b.addEventListener("click", function () { pressManeuver(cfg[1]); });
+  });
+})();
+
+/* ---------------------------------------------------------------------
+   VIRTUAL STICKS — pointer (mouse + touch) on two pads.
+   Left pad:  x -> yaw,  y -> climb (up is +).   Mode-2, stick_shaping.py.
+   Right pad: x -> sway, y -> surge (up is +).
+   Knobs spring back to center on release, like a real transmitter.
+   --------------------------------------------------------------------- */
+/* knob display easing (owner amendment, Dec 15, 2026): the sim reads
+   the stick value the instant the finger moves — control authority is
+   never eased — but the KNOB the eye tracks glides to it (and glides
+   home on release) instead of snapping */
+var knobAnims = [];
+function easeKnobs(dt) {
+  var k = 1 - Math.exp(-dt / 0.05);
+  for (var i = 0; i < knobAnims.length; i++) {
+    var a = knobAnims[i];
+    a.x += (a.tx - a.x) * k; a.y += (a.ty - a.y) * k;
+    if (Math.abs(a.tx - a.x) < 0.05) a.x = a.tx;
+    if (Math.abs(a.ty - a.y) < 0.05) a.y = a.ty;
+    a.knob.style.transform = "translate(" + a.x.toFixed(1) + "px, " + a.y.toFixed(1) +
+                             "px) translate(-50%, -50%)";
+  }
+}
+function wireStick(padId, knobId, xKey, yKey) {
+  var pad = el(padId), knob = el(knobId);
+  var anim = { knob: knob, tx: 0, ty: 0, x: 0, y: 0 };
+  knobAnims.push(anim);
+  var db = pad.querySelector(".db");
+  function sizeDb() {
+    var r = pad.clientWidth / 2;
+    var d = DEADBAND * 2 * r;
+    db.style.width = d + "px"; db.style.height = d + "px";
+    db.style.left = (r - d / 2) + "px"; db.style.top = (r - d / 2) + "px";
+  }
+  sizeDb();
+  window.addEventListener("resize", sizeDb);
+  var activeId = null;
+  function apply(ev) {
+    var rect = pad.getBoundingClientRect();
+    var r = rect.width / 2;
+    var dx = (ev.clientX - rect.left - r) / r;
+    var dy = (ev.clientY - rect.top - r) / r;
+    dx = Math.max(-1, Math.min(1, dx));
+    dy = Math.max(-1, Math.min(1, dy));
+    sim.sticks[xKey] = dx;
+    sim.sticks[yKey] = -dy;              // screen y is down; stick up is +
+    /* the knob's drawn position eases toward the stick (easeKnobs);
+       only the target is written on the drag path — no layout writes */
+    anim.tx = dx * r; anim.ty = dy * r;
+  }
+  function release() {
+    activeId = null;
+    sim.sticks[xKey] = 0.0;
+    sim.sticks[yKey] = 0.0;
+    anim.tx = 0; anim.ty = 0;            // the knob glides home
+  }
+  pad.addEventListener("pointerdown", function (ev) {
+    if (show.on) stopShow();             // a hand on a stick stops the show
+    activeId = ev.pointerId;
+    pad.setPointerCapture(activeId);
+    apply(ev);
+    ev.preventDefault();
+  });
+  pad.addEventListener("pointermove", function (ev) {
+    if (activeId !== null && ev.pointerId === activeId) apply(ev);
+  });
+  pad.addEventListener("pointerup", function (ev) {
+    if (ev.pointerId === activeId) release();
+  });
+  pad.addEventListener("pointercancel", function (ev) {
+    if (ev.pointerId === activeId) release();
+  });
+}
+wireStick("padL", "knobL", "yaw", "thr");
+wireStick("padR", "knobR", "roll", "pitch");
+
+/* ---------------------------------------------------------------------
+   MAIN LOOP
+   --------------------------------------------------------------------- */
+var lastTs = null, lastFitMs = 0, lastReadoutMs = 0;
+function frame(ts) {
+  /* canvas size is re-measured at 5 Hz, not per frame: the per-frame
+     clientWidth/clientHeight reads interleaved with readout writes were
+     the layout-thrash half of the deck jitter */
+  if (ts - lastFitMs >= 200) { fitCanvas(); lastFitMs = ts; }
+  if (lastTs === null) lastTs = ts;
+  var dt = Math.min(0.05, (ts - lastTs) / 1000.0);
+  lastTs = ts;
+  if (dt > 0) {
+    /* fixed-step sim (1/120 s) from an accumulator + an interpolated
+       render state: continuous motion at any refresh rate. The bench
+       drives stepSim itself and never sees this layer. */
+    if (!prevSnap) prevSnap = snapshotSim();
+    simAcc += dt;
+    var guard = 0;
+    while (simAcc >= SIM_STEP && guard < 12) {
+      prevSnap = snapshotSim();
+      stepSim(SIM_STEP); stepView(SIM_STEP);
+      simAcc -= SIM_STEP; guard++;
+    }
+    if (guard >= 12) simAcc = 0;
+    RS = lerpSnap(prevSnap, snapshotSim(), Math.max(0, Math.min(1, simAcc / SIM_STEP)));
+    windT += dt;
+    easeKnobs(dt);
+  }
+  drawSky(ts);
+  /* readouts at 10 Hz, change-gated — the canvas flies at full rate */
+  if (ts - lastReadoutMs >= 100) { updateReadouts(); lastReadoutMs = ts; }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------------------------------------------------------------------
+   SHOW MODE (owner amendment, Dec 15, 2026) — generative patterns to
+   music, with a DJ modulation seat.
+
+   THE MUSIC: an original synthesized techno bed generated in this page
+   with WebAudio — four-on-the-floor kick, hats, and a root-note bass
+   pulse, all synthesized oscillators and filtered noise. NONDESCRIPT:
+   no melody, no samples, no licensed track. Tempo is exactly 151 BPM
+   (owner's setting). Pattern changes land on phrase boundaries counted
+   from that pulse.
+
+   THE GENERATOR writes VIRTUAL STICKS into the same shaping pipeline a
+   hand uses — it never touches a motor, a servo, or a tip. The DJ seat
+   (SPREAD / SPIN / ENERGY / WAVE) bends the generator's shape; the
+   lock gate still gates every geometry change the patterns provoke.
+   The echo craft are renderer-drawn companions, like the light-show
+   build's echoes — pictures, not simulated nodes.
+   --------------------------------------------------------------------- */
+var TECHNO_BPM = 151;
+var SPB = 60.0 / TECHNO_BPM;             // seconds per beat = 0.3974
+var STEP16 = SPB / 4.0;                  // one sixteenth note
+
+var DJ = { spread: 0.70, spin: 0.50, energy: 0.60, wave: 0.50 };
+(function wireDj() {
+  [["djSpread", "spread", "djSpreadV"], ["djSpin", "spin", "djSpinV"],
+   ["djEnergy", "energy", "djEnergyV"], ["djWave", "wave", "djWaveV"]
+  ].forEach(function (cfg) {
+    var input = el(cfg[0]);
+    input.addEventListener("input", function () {
+      DJ[cfg[1]] = input.value / 100.0;
+      el(cfg[2]).textContent = input.value;
+    });
+  });
+})();
+
+var show = {
+  on: false, ctx: null, schedTimer: null, step: 0, nextTime: 0,
+  startCtxTime: 0, simStart: 0, noiseBuf: null,
+  pattern: "—", trail: [], lastTrailT: 0
+};
+
+function showBeatFloat() {
+  if (show.ctx && show.ctx.state === "running")
+    return (show.ctx.currentTime - show.startCtxTime) / SPB;
+  return (sim.timeS - show.simStart) / SPB;   // silent fallback clock (test / no-audio)
+}
+
+/* --- the bed: synthesized kick, hats, bass pulse --------------------- */
+function initAudio() {
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return false;
+  show.ctx = new AC();
+  var len = show.ctx.sampleRate;
+  show.noiseBuf = show.ctx.createBuffer(1, len, show.ctx.sampleRate);
+  var d = show.noiseBuf.getChannelData(0);
+  for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  return true;
+}
+function schedKick(t) {
+  var o = show.ctx.createOscillator(), g = show.ctx.createGain();
+  o.type = "sine";
+  o.frequency.setValueAtTime(150, t);
+  o.frequency.exponentialRampToValueAtTime(44, t + 0.11);
+  g.gain.setValueAtTime(0.9, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+  o.connect(g); g.connect(show.ctx.destination);
+  o.start(t); o.stop(t + 0.26);
+}
+function schedHat(t, open) {
+  var src = show.ctx.createBufferSource(); src.buffer = show.noiseBuf;
+  var f = show.ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 7500;
+  var g = show.ctx.createGain();
+  var dur = open ? 0.28 : 0.05;
+  g.gain.setValueAtTime(0.16, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(f); f.connect(g); g.connect(show.ctx.destination);
+  src.start(t); src.stop(t + dur + 0.02);
+}
+var BASS_SEQ = [0, -1, -1, 0, -1, -1, 12, -1, 0, -1, -1, 0, -1, 3, -1, 12]; // semitone offsets from A1; -1 = rest
+function schedBass(t, semis) {
+  var o = show.ctx.createOscillator(), f = show.ctx.createBiquadFilter(),
+      g = show.ctx.createGain();
+  o.type = "sawtooth";
+  o.frequency.value = 55.0 * Math.pow(2, semis / 12.0);
+  f.type = "lowpass"; f.frequency.value = 320; f.Q.value = 6;
+  g.gain.setValueAtTime(0.20, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + STEP16 * 0.95);
+  o.connect(f); f.connect(g); g.connect(show.ctx.destination);
+  o.start(t); o.stop(t + STEP16);
+}
+function scheduleStep(step, t) {
+  var s16 = step % 16;
+  if (s16 % 4 === 0) schedKick(t);              // four on the floor
+  if (s16 % 4 === 2) schedHat(t, false);        // offbeat closed hats
+  if (s16 === 14) schedHat(t, true);            // open hat at the bar's tail
+  var b = BASS_SEQ[s16];
+  if (b >= 0) schedBass(t, b);                  // driving root pulse
+}
+function schedulerTick() {
+  while (show.nextTime < show.ctx.currentTime + 0.12) {
+    scheduleStep(show.step, show.nextTime);
+    show.nextTime += STEP16;
+    show.step++;
+  }
+}
+
+function startShow() {
+  if (show.on) return;
+  show.on = true;
+  show.simStart = sim.timeS;
+  show.trail = [];
+  show.lastTrailT = 0;
+  if (!show.ctx) initAudio();
+  if (show.ctx) {
+    show.ctx.resume();
+    show.step = 0;
+    show.startCtxTime = show.ctx.currentTime + 0.06;
+    show.nextTime = show.startCtxTime;
+    if (show.schedTimer) clearInterval(show.schedTimer);
+    show.schedTimer = setInterval(schedulerTick, 25);
+  }
+  var b = el("showBtn");
+  b.textContent = "SHOW MODE: ON";
+  b.classList.add("on");
+}
+function stopShow() {
+  show.on = false;
+  if (show.schedTimer) { clearInterval(show.schedTimer); show.schedTimer = null; }
+  if (show.ctx) show.ctx.suspend();
+  sim.sticks = { thr: 0.0, yaw: 0.0, pitch: 0.0, roll: 0.0 };
+  var b = el("showBtn");
+  b.textContent = "SHOW MODE: OFF";
+  b.classList.remove("on");
+  el("patternName").textContent = "PATTERN: —";
+  if (R.pattern) R.pattern.__lt = "PATTERN: —";
+  el("beatLamp").style.background = "#3a2408";
+  if (R.lamp) R.lamp.__on = false;
+}
+el("showBtn").addEventListener("click", function () {
+  if (show.on) stopShow(); else startShow();
+});
+/* CLEAR TRAIL — a simulator surface control (Amendment 2), not a craft control */
+el("trailBtn").addEventListener("click", function () {
+  pathTrail = [];
+  show.trail = [];
+});
+/* CAMERA seat — STATION is the anchored ground-station view (the
+   original ride-along's replacement, owner grade Dec 15, 2026, 18:49
+   EST); CHASE plants a third-person camera in the world where the
+   pilot stands (chase camera amendment). A simulator surface control,
+   not a craft control. */
+el("camBtn").addEventListener("click", function () {
+  setCamMode(cam.mode === "CHASE" ? "FOLLOW" : "CHASE");
+});
+
+/* --- the generative layer: patterns written as stick sentences ------- */
+var SHOW_PATTERNS = ["ORBIT", "PULSE", "ZIGZAG", "DIAMOND", "WAVE", "SPIRAL"];
+function clamp1(v) { return Math.max(-1.0, Math.min(1.0, v)); }
+
+function genShowSticks() {
+  var bf = showBeatFloat();
+  var phraseLen = DJ.energy > 0.75 ? 8 : 16;         // ENERGY shortens the phrase
+  var idx = Math.floor(bf / phraseLen) % SHOW_PATTERNS.length;
+  if (idx < 0) idx = 0;
+  var name = SHOW_PATTERNS[idx];
+  show.pattern = name;
+  var TAU = Math.PI * 2;
+  var spreadAmt = 0.25 + DJ.spread * 0.75;           // SPREAD: pattern radius/drive
+  var energyAmt = 0.6 + DJ.energy * 0.7;             // ENERGY: overall drive
+  var spinBias = (DJ.spin - 0.5) * 0.9;              // SPIN: yaw bias from the seat
+  var thr = 0.0, yaw = spinBias * 0.4, pitch = 0.0, roll = 0.0;
+
+  if (name === "ORBIT") {
+    var ph = TAU * bf / 16;
+    pitch = Math.cos(ph) * 0.80; roll = Math.sin(ph) * 0.80;
+  } else if (name === "PULSE") {
+    pitch = 0.80 * Math.sin(TAU * bf / 32);
+    roll = 0.18 * Math.sin(TAU * bf / 8) * DJ.wave;
+  } else if (name === "ZIGZAG") {
+    roll = (Math.floor(bf / 4) % 2 === 0) ? 0.75 : -0.75;
+    pitch = 0.50;
+  } else if (name === "DIAMOND") {
+    var leg = Math.floor(bf / 8) % 4;
+    var ang = deg2rad(leg * 90 + 45);
+    pitch = Math.cos(ang) * 0.80; roll = Math.sin(ang) * 0.80;
+  } else if (name === "WAVE") {
+    pitch = 0.62;
+    roll = 0.60 * Math.sin(TAU * bf / 8) * (0.3 + DJ.wave);
+  } else if (name === "SPIRAL") {
+    thr = 0.52 * Math.sin(TAU * bf / 32);
+    yaw = 0.5 + spinBias * 0.4;
+    pitch = 0.25 * Math.cos(TAU * bf / 16);
+    roll = 0.25 * Math.sin(TAU * bf / 16);
+  }
+  /* No climb bob on travel patterns: in the shaping rules a climb word
+     during travel selects TWIST_HOVER, so a bob would flap the geometry
+     between presets and spend the show in re-lock windows. ENERGY works
+     through drive (below); SPIRAL carries the climb. */
+  if (name !== "WAVE" && name !== "SPIRAL")
+    roll += 0.18 * DJ.wave * Math.sin(TAU * bf / 2);                          // WAVE ripple
+  var mag = spreadAmt * energyAmt;
+  pitch *= mag; roll *= mag;
+  sim.sticks = { thr: clamp1(thr), yaw: clamp1(yaw),
+                 pitch: clamp1(pitch), roll: clamp1(roll) };
+
+  if (sim.timeS - show.lastTrailT > 0.12) {
+    show.trail.push({ e: sim.posE, n: sim.posN });
+    if (show.trail.length > 700) show.trail.shift();
+    show.lastTrailT = sim.timeS;
+  }
+}
+
+/* --- show rendering: the pattern trail + echo companions ------------- */
+function drawShowLayer(cx, cy, kx, ky, vcE, vcN, pxPerM, headingRad) {
+  var i;
+  if (show.trail.length > 1) {
+    ctx.lineWidth = 2;
+    for (i = 1; i < show.trail.length; i++) {
+      var p0 = show.trail[i - 1], p1 = show.trail[i];
+      ctx.strokeStyle = "rgba(255, 157, 46, " + (i / show.trail.length * 0.55).toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.moveTo(cx + (p0.e - vcE) * pxPerM, cy - (p0.n - vcN) * pxPerM);
+      ctx.lineTo(cx + (p1.e - vcE) * pxPerM, cy - (p1.n - vcN) * pxPerM);
+      ctx.stroke();
+    }
+  }
+  var bf = showBeatFloat();
+  var pulse = Math.max(0, 1 - (bf % 1) * 3);                    // kick flash
+  var ringM = 3.0 + DJ.spread * 5.0;                            // SPREAD sets the ring
+  var dirn = DJ.spin >= 0.5 ? 1 : -1;
+  for (i = 0; i < 6; i++) {
+    var ang = deg2rad(i * 60 + bf * 12 * dirn * (0.4 + DJ.spin));
+    var ex = kx + Math.sin(ang) * ringM * pxPerM;
+    var ey = ky - Math.cos(ang) * ringM * pxPerM;
+    var eh = headingRad + deg2rad(i * 60);
+    var s = 15, c = Math.cos(eh), sn = Math.sin(eh);
+    var pts = [[0, -s], [s * 0.8, s * 0.7], [-s * 0.8, s * 0.7]];
+    ctx.beginPath();
+    pts.forEach(function (p, j) {
+      var rx = ex + p[0] * sn + p[1] * c;
+      var ry = ey - p[0] * c + p[1] * sn;
+      if (j === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+    });
+    ctx.closePath();
+    ctx.strokeStyle = "rgba(105, 240, 110, " + (0.30 + 0.45 * pulse).toFixed(3) + ")";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+}
+
+if (location.search.indexOf("show=1") !== -1) startShow();
+if (location.search.indexOf("cam=chase") !== -1) setCamMode("CHASE");
+
+/* Bench hook: ?chasefly=<seconds> — engage CHASE, hold a full push for
+   the given seconds in fixed 0.02 s steps (the view stepped too), then
+   settle parked out — how the chase stills in the record are captured. */
+(function chaseFly() {
+  var m = /[?&]chasefly=([0-9.]+)/.exec(location.search);
+  if (!m) return;
+  setCamMode("CHASE");
+  var n = Math.round(parseFloat(m[1]) / 0.02);
+  sim.sticks = { thr: 0, yaw: 0, pitch: 1.0, roll: 0 };
+  for (var i = 0; i < n; i++) { stepSim(0.02); stepView(0.02); }
+  sim.sticks = { thr: 0, yaw: 0, pitch: 0, roll: 0 };
+  for (var j = 0; j < 150; j++) { stepSim(0.02); stepView(0.02); }
+})();
+
+/* Bench hook: ?powerfly=<seconds> — settle to a locked hover, latch
+   FULL POWER and step the given seconds in fixed 0.02 s steps — how
+   the FULL POWER still in the record is captured. */
+(function powerFly() {
+  var m = /[?&]powerfly=([0-9.]+)/.exec(location.search);
+  if (!m) return;
+  var n = Math.round(parseFloat(m[1]) / 0.02);
+  for (var i = 0; i < 100; i++) stepSim(0.02);       // settle to a locked hover
+  pressManeuver("POWER");
+  for (var j = 0; j < n; j++) stepSim(0.02);
+})();
+
+/* Bench hook: ?ff=<seconds> fast-forwards the sim in fixed 0.02 s steps
+   before the first frame — how the stills in RECORD.md were captured. */
+(function fastForward() {
+  var m = /[?&]ff=([0-9.]+)/.exec(location.search);
+  if (!m) return;
+  var secs = parseFloat(m[1]);
+  var n = Math.round(secs / 0.02);
+  for (var i = 0; i < n; i++) stepSim(0.02);
+})();
+
+/* ---------------------------------------------------------------------
+   TEST HARNESS — runs only with ?test=1 in the URL. Drives the sticks
+   through the same shaping pipeline a hand uses and records what the
+   readouts did: HOVER -> DELTA (gentle, then full) -> VECTOR_115
+   re-lock window -> RISING_SLOW_SPIN -> back to HOVER.
+   --------------------------------------------------------------------- */
+if (location.search.indexOf("test=1") !== -1) {
+  (function runTest() {
+    var rep = [];
+    var DT = 0.02;
+    function run(seconds) {
+      var n = Math.round(seconds / DT);
+      for (var i = 0; i < n; i++) stepSim(DT);
+    }
+    function setSticks(thr, yaw, pitch, roll) {
+      sim.sticks = { thr: thr, yaw: yaw, pitch: pitch, roll: roll };
+    }
+    function transitions() {
+      var out = [];
+      TIP_NAMES.forEach(function (n) {
+        sim.node.machines[n].log.forEach(function (t) { out.push(n + ": " + t[0] + "->" + t[1]); });
+      });
+      return out;
+    }
+
+    rep.push("PHASE A — hands off, 1.0 s");
+    setSticks(0, 0, 0, 0); run(1.0);
+    rep.push("  preset=" + sim.activePreset + " locked=" + sim.node.allLocked() +
+             " scale=" + sim.node.thrustScale.toFixed(2) + " speed=" + speedMps().toFixed(2));
+
+    rep.push("PHASE B — gentle push forward (pitch 0.30), 6.0 s");
+    var logBefore = transitions().length;
+    setSticks(0, 0, 0.30, 0);
+    var minScale = 1.0, sawRelock = false;
+    for (var i = 0; i < 300; i++) {
+      stepSim(DT);
+      if (sim.node.thrustScale < minScale) minScale = sim.node.thrustScale;
+      if (!sim.node.allLocked()) sawRelock = true;
+    }
+    rep.push("  cmd preset=" + sim.cmd.preset + " demand=" + sim.cmd.travelSpeedMps.toFixed(2) + " m/s" +
+             " (0.30 push -> DELTA; the shaping curve is the package's, the demand is priced at the 369 ceiling)");
+    rep.push("  active=" + sim.activePreset + " locked=" + sim.node.allLocked() +
+             " relockWindowSeen=" + sawRelock + " minScale=" + minScale.toFixed(2) +
+             " speed=" + speedMps().toFixed(2) + " m/s");
+    rep.push("  new transitions: " + transitions().slice(logBefore).join(" | "));
+
+    rep.push("PHASE C — full push forward (pitch 1.00), 4.0 s");
+    setSticks(0, 0, 1.00, 0); run(4.0);
+    rep.push("  demand=" + sim.cmd.travelSpeedMps.toFixed(2) + " m/s speed=" + speedMps().toFixed(2) +
+             " m/s preset=" + sim.activePreset + " locked=" + sim.node.allLocked());
+
+    rep.push("PHASE D — VECTOR_115 seat button while travelling (the vector change)");
+    var azBefore = velocityAzDeg(), hdgBefore = sim.headingDeg;
+    var maxAzSwingDuringWindow = 0.0;
+    sim.manualPreset = "VECTOR_115"; requestPreset("VECTOR_115");
+    var winMinScale = 1.0, winTicks = 0;
+    for (var j = 0; j < 400; j++) {
+      stepSim(DT);
+      if (!sim.node.allLocked()) {
+        winTicks++;
+        if (sim.node.thrustScale < winMinScale) winMinScale = sim.node.thrustScale;
+        var azNow = velocityAzDeg();
+        if (azNow !== null && azBefore !== null) {
+          var swing = Math.abs(pyMod(azNow - azBefore + 180.0, 360.0) - 180.0);
+          if (swing > maxAzSwingDuringWindow) maxAzSwingDuringWindow = swing;
+        }
+      }
+      if (sim.node.allLocked() && sim.activePreset === "VECTOR_115" && j > 20) break;
+    }
+    rep.push("  window ticks=" + winTicks + " (" + (winTicks * DT).toFixed(2) + " s) minScale=" +
+             winMinScale.toFixed(2) + " velocity-azimuth swing during window=" +
+             maxAzSwingDuringWindow.toFixed(2) + " deg (line held) heading drift=" +
+             Math.abs(sim.headingDeg - hdgBefore).toFixed(2) + " deg");
+    run(3.0);
+    rep.push("  after lock: preset=" + sim.activePreset + " locked=" + sim.node.allLocked() +
+             " speed=" + speedMps().toFixed(2) + " velocity az=" +
+             (velocityAzDeg() === null ? "—" : velocityAzDeg().toFixed(0)) + " deg");
+
+    rep.push("PHASE E — climb + yaw, no travel (thr 0.55, yaw 0.45), 5.0 s");
+    setSticks(0.55, 0.45, 0, 0);
+    var alt0 = sim.altitudeM, hdg0 = sim.headingDeg;
+    run(5.0);
+    rep.push("  cmd preset=" + sim.cmd.preset + " climb demand=" + sim.cmd.climbMps.toFixed(2) +
+             " m/s yaw demand=" + sim.cmd.yawRateDps.toFixed(1) + " deg/s");
+    rep.push("  active=" + sim.activePreset + " locked=" + sim.node.allLocked() +
+             " altitude +" + (sim.altitudeM - alt0).toFixed(1) + " m heading +" +
+             pyMod(sim.headingDeg - hdg0, 360.0).toFixed(0) + " deg");
+
+    rep.push("PHASE F — hands off, 4.0 s (shaping returns the craft to HOVER)");
+    setSticks(0, 0, 0, 0); run(4.0);
+    rep.push("  active=" + sim.activePreset + " locked=" + sim.node.allLocked() +
+             " speed=" + speedMps().toFixed(2) + " scale=" + sim.node.thrustScale.toFixed(2) +
+             " faulted=" + sim.node.faulted);
+    rep.push("  final tips: " + TIP_NAMES.map(function (n) {
+      var t = sim.node.tips[n];
+      return n + " tilt " + t.tilt.toFixed(0) + " az " + t.azimuth.toFixed(0);
+    }).join(" · "));
+    rep.push("PHASE G — SHOW MODE: generative patterns to the 151 BPM bed (silent clock in test)");
+    startShow();
+    var seenPatterns = {}, gMaxSpeed = 0.0, gTravel = 0.0;
+    var lastE = sim.posE, lastN = sim.posN;
+    for (var g = 0; g < 2400; g++) {           // 48 s of show
+      stepSim(DT);
+      seenPatterns[show.pattern] = true;
+      if (speedMps() > gMaxSpeed) gMaxSpeed = speedMps();
+      gTravel += Math.hypot(sim.posE - lastE, sim.posN - lastN);
+      lastE = sim.posE; lastN = sim.posN;
+    }
+    rep.push("  patterns visited: " + Object.keys(seenPatterns).join(", "));
+    rep.push("  max speed=" + gMaxSpeed.toFixed(2) + " m/s · path flown=" + gTravel.toFixed(1) +
+             " m · trail points=" + show.trail.length + " · faulted=" + sim.node.faulted);
+    DJ.spread = 0.05; DJ.energy = 0.10;        // DJ seat dragged low: the shape must shrink
+    var g2Max = 0.0;
+    for (var g2 = 0; g2 < 600; g2++) { stepSim(DT); if (speedMps() > g2Max) g2Max = speedMps(); }
+    rep.push("  DJ low (SPREAD 5, ENERGY 10): max speed=" + g2Max.toFixed(2) +
+             " m/s — lower than full-seat " + gMaxSpeed.toFixed(2) + ": " + (g2Max < gMaxSpeed));
+    DJ.spread = 0.70; DJ.energy = 0.60;
+    stopShow();
+    rep.push("  after stopShow: sticks zeroed=" +
+             (sim.sticks.thr === 0 && sim.sticks.yaw === 0 &&
+              sim.sticks.pitch === 0 && sim.sticks.roll === 0) + " show.on=" + show.on);
+    rep.push("PHASE H — AMENDMENT 2: out-and-back on the persistent trail");
+    pathTrail = []; trailStepM = 0.35;
+    sim.posE = 0.0; sim.posN = 0.0; sim.velE = 0.0; sim.velN = 0.0;   // clean stage for the leg
+    setSticks(0, 0, 1.00, 0); run(8.0);
+    var outDist = Math.hypot(sim.posE, sim.posN);
+    var ptsOut = pathTrail.length;
+    var targetOut = computeTargetPxPerM();
+    setSticks(0, 0, -1.00, 0); run(9.0);
+    setSticks(0, 0, 0, 0); run(2.0);
+    var homeDist = Math.hypot(sim.posE, sim.posN);
+    rep.push("  out distance=" + outDist.toFixed(1) + " m · trail points out=" + ptsOut +
+             " · back: distance from home=" + homeDist.toFixed(1) +
+             " m · trail points total=" + pathTrail.length +
+             " · view target at excursion=" + targetOut.toFixed(1) + " px/m (full-in is 26)");
+    rep.push("PHASE I — CHASE CAMERA: plant the camera, fly out and away from it");
+    pathTrail = []; trailStepM = 0.35;
+    sim.posE = 0.0; sim.posN = 0.0; sim.velE = 0.0; sim.velN = 0.0;   // clean stage, as Phase H
+    setSticks(0, 0, 0, 0); run(1.0);
+    var glyphFollow = craftDrawScale(CRAFT_DRAW_PX_M);
+    setCamMode("CHASE");
+    setSticks(0, 0, 1.00, 0);
+    for (var ci = 0; ci < 400; ci++) { stepSim(DT); stepView(DT); }   // 8 s out at full push
+    var distOut = camDistM();
+    var chaseTarget = computeChaseTarget();
+    var glyphChase = craftDrawScale(CRAFT_DRAW_PX_M);
+    setSticks(0, 0, 0, 0);
+    for (var cj = 0; cj < 100; cj++) { stepSim(DT); stepView(DT); }   // settle, parked out
+    rep.push("  camera planted at (" + cam.e.toFixed(1) + ", " + cam.n.toFixed(1) +
+             ") · craft distance from camera=" + distOut.toFixed(1) + " m" +
+             " · view target=" + chaseTarget.pxPerM.toFixed(1) + " px/m (full-in is 26)" +
+             " · glyph scale follow=" + glyphFollow.toFixed(0) + " -> chase=" + glyphChase.toFixed(0) +
+             " px/m · shrinks with distance: " + (glyphChase < glyphFollow) +
+             " · faulted=" + sim.node.faulted);
+    setCamMode("FOLLOW");
+    rep.push("  back to FOLLOW: mode=" + cam.mode + " · glyph scale=" +
+             craftDrawScale(CRAFT_DRAW_PX_M).toFixed(0) + " px/m · speed=" + speedMps().toFixed(2));
+    rep.push("PHASE J — MANEUVER SEAT: STRAIGHT CLIMB (on its end, up the column in a spiral)");
+    pathTrail = []; trailStepM = 0.35;
+    sim.posE = 0.0; sim.posN = 0.0; sim.velE = 0.0; sim.velN = 0.0;
+    sim.altitudeM = 12.0; sim.headingDeg = 0.0;
+    sim.maneuver = null; sim.maneuverSig = null; sim.columnE = null; sim.columnN = null;
+    sim.manualPreset = null; sim.manualStickSig = null;
+    setSticks(0, 0, 0, 0); run(1.0);
+    pressManeuver("CLIMB");
+    var jTicks = 0;
+    while ((sim.activePreset !== "RISING_SLOW_SPIN" || !sim.node.allLocked()) && jTicks < 400) {
+      stepSim(DT); jTicks++;
+    }
+    run(3.0);   // settle onto the spiral
+    var jAlt0 = sim.altitudeM, jHdgAcc = 0.0, jHdgPrev = sim.headingDeg;
+    var jRMin = 1e9, jRMax = 0.0;
+    for (var ji = 0; ji < 500; ji++) {           // 10.0 s measured
+      stepSim(DT);
+      jHdgAcc += pyMod(sim.headingDeg - jHdgPrev + 180.0, 360.0) - 180.0;
+      jHdgPrev = sim.headingDeg;
+      if (ji >= 250) {
+        var jr = Math.hypot(sim.posE - sim.columnE, sim.posN - sim.columnN);
+        if (jr < jRMin) jRMin = jr;
+        if (jr > jRMax) jRMax = jr;
+      }
+    }
+    rep.push("  seat ticks to RISING_SLOW_SPIN lock=" + jTicks +
+             " · climb rate=" + ((sim.altitudeM - jAlt0) / 10.0).toFixed(2) + " m/s (sustained figure 7.70)" +
+             " · heading rate=" + (jHdgAcc / 10.0).toFixed(1) + " deg/s (orbital figure 55.1)" +
+             " · spiral radius held " + jRMin.toFixed(1) + "-" + jRMax.toFixed(1) + " m (seat 8.0)" +
+             " · faulted=" + sim.node.faulted);
+    rep.push("  sentence=\"" + sim.cmd.sentence + "\"");
+    rep.push("PHASE K — MANEUVER SEAT: STRAIGHT DIVE (pitch held, down through the middle of the column)");
+    var kAltStart = sim.altitudeM;
+    pressManeuver("DIVE");
+    var kTicks = 0, kAltPrev = null, kDiveRate = null;
+    while (sim.maneuver === "DIVE" && kTicks < 1500) {
+      stepSim(DT); kTicks++;
+      if (kTicks === 80 && sim.node.allLocked()) kAltPrev = sim.altitudeM;
+      if (kTicks === 130 && kAltPrev !== null)
+        kDiveRate = (kAltPrev - sim.altitudeM) / (50 * DT);
+    }
+    rep.push("  from " + kAltStart.toFixed(1) + " m · descent rate=" +
+             (kDiveRate === null ? "—" : kDiveRate.toFixed(2)) + " m/s (axis figure 30.00)" +
+             " · ticks in the dive=" + kTicks +
+             " · pull-out at " + sim.altitudeM.toFixed(2) + " m (armed at 22.0)" +
+             " · distance from the column axis at pull-out=" +
+             Math.hypot(sim.posE - sim.columnE, sim.posN - sim.columnN).toFixed(2) + " m" +
+             " · maneuver now=" + sim.maneuver + " · faulted=" + sim.node.faulted);
+    rep.push("PHASE L — MANEUVER SEAT: GLIDE PATH (power off, ride the panel, deck it)");
+    sim.posE = 0.0; sim.posN = 0.0; sim.velE = 0.0; sim.velN = 0.0;
+    sim.altitudeM = 60.0; sim.headingDeg = 90.0;
+    sim.maneuver = null; sim.maneuverSig = null;
+    sim.manualPreset = "HOVER"; requestPreset("HOVER");
+    setSticks(0, 0, 0, 0); run(2.0);
+    pressManeuver("GLIDE");
+    run(3.0);   // ease onto the glide speed
+    var lAlt0 = sim.altitudeM, lE0 = sim.posE, lN0 = sim.posN, lThrust0 = sim.thrust[0];
+    run(5.0);
+    var lDist = Math.hypot(sim.posE - lE0, sim.posN - lN0);
+    rep.push("  forward speed=" + speedMps().toFixed(2) + " m/s (seat 14.8) · sink=" +
+             ((lAlt0 - sim.altitudeM) / 5.0).toFixed(2) + " m/s (seat 4.44) · glide ratio=" +
+             (lDist / (lAlt0 - sim.altitudeM)).toFixed(2) + " to 1 (seat 3.33)" +
+             " · NOSE thrust on the glide=" + lThrust0.toFixed(2) +
+             " N (idle: 8% of the 0.49 N hover split) · faulted=" + sim.node.faulted);
+    rep.push("  sentence=\"" + sim.cmd.sentence + "\"");
+    var lTicks = 0;
+    while (sim.maneuver !== null && lTicks < 2500) { stepSim(DT); lTicks++; }
+    rep.push("  decked: altitude=" + sim.altitudeM.toFixed(1) + " m · speed=" + speedMps().toFixed(2) +
+             " m/s · the seat released itself=" + (sim.maneuver === null) +
+             " · faulted=" + sim.node.faulted);
+    rep.push("PHASE M — MANEUVER GRAMMAR: the seats hold until the sticks move; a grab in the dive pulls out");
+    sim.posE = 0.0; sim.posN = 0.0; sim.velE = 0.0; sim.velN = 0.0;
+    sim.altitudeM = 40.0; sim.headingDeg = 0.0;
+    setSticks(0, 0, 0, 0); run(1.0);
+    pressManeuver("CLIMB"); run(4.0);
+    var mClimbHeld = sim.maneuver;
+    setSticks(0, 0, 0.4, 0); run(0.1);
+    var mClimbReleased = sim.maneuver;
+    setSticks(0, 0, 0, 0); run(1.0);
+    sim.altitudeM = 120.0;
+    pressManeuver("DIVE"); run(2.0);
+    var mDiveHeld = sim.maneuver;
+    setSticks(0, 0, 0.4, 0); run(0.1);
+    rep.push("  climb latched=" + mClimbHeld + " · stick move released it=" + (mClimbReleased === null) +
+             " · dive latched=" + mDiveHeld + " · a grab in the dive pulled out to=" + sim.maneuver +
+             " (GLIDE, never a drop) · faulted=" + sim.node.faulted);
+    sim.maneuver = null; sim.maneuverSig = null;
+    setSticks(0, 0, 0, 0); run(1.0);
+    rep.push("PHASE N — MANEUVER SEAT: FULL POWER (throttle up, maximum thrust on the travel axis)");
+    pathTrail = []; trailStepM = 0.35;
+    sim.posE = 0.0; sim.posN = 0.0; sim.velE = 0.0; sim.velN = 0.0;
+    sim.altitudeM = 12.0; sim.headingDeg = 0.0;
+    sim.maneuver = null; sim.maneuverSig = null;
+    sim.manualPreset = null; sim.manualStickSig = null;
+    setSticks(0, 0, 0, 0); run(1.0);
+    pressManeuver("POWER");
+    run(3.0);
+    rep.push("  from rest: speed=" + speedMps().toFixed(2) + " m/s (ceiling 30.00)" +
+             " · velocity az=" + (velocityAzDeg() === null ? "—" : velocityAzDeg().toFixed(1)) +
+             " deg (heading 000 — the punch runs on the travel axis)" +
+             " · thrust=" + sim.thrust.map(function (v) { return v.toFixed(2); }).join("/") +
+             " N (actuator maxima 6.24/6.24/6.24/4.68/4.68)" +
+             " · net force Z=" + sim.netForce[2].toFixed(2) + " N (full-power demand: 11.5 x the 2.44 N weight)" +
+             " · faulted=" + sim.node.faulted);
+    rep.push("  sentence=\"" + sim.cmd.sentence + "\"");
+    setSticks(0, 0, 0.4, 0); run(0.1);
+    var nReleased = sim.maneuver;
+    setSticks(0, 0, 0, 0); run(2.0);
+    rep.push("  stick move released the seat=" + (nReleased === null) +
+             " · speed bled back to=" + speedMps().toFixed(2) + " m/s under HOVER shaping" +
+             " · faulted=" + sim.node.faulted);
+    rep.push("TEST DONE");
+    var pre = el("testReport");
+    pre.style.display = "block";
+    pre.textContent = rep.join("\n");
+    document.title = "TEST DONE";
+  })();
+}
+</script>
+</body>
+</html>
